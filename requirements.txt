@@ -1,0 +1,17 @@
+numpy
+matplotlib
+# these for model communication
+qianfan
+langchain
+langchain_community
+httpx
+httpx-sse
+PyJWT
+openai
+dashscope
+langchain-openai
+websocket-client
+
+# these fortext entropy.
+nltk 
+jieba
