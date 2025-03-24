@@ -15,3 +15,4 @@ websocket-client
 # these fortext entropy.
 nltk 
 jieba
+scikit-learn

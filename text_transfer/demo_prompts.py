@@ -1,3 +1,7 @@
+import os.path
+import sys
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 
 class demo_prompt():
     def __init__(self):
@@ -26,7 +30,12 @@ class demo_prompt():
             raise ValueError("model must be '飞机' or '智能' or '文科'")
         
         return renhua_prompt
-        
+    
+    def get_text(self,model="飞机"):
+        if model == "官八股" or model == "文艺辞藻" or model == "术语堆叠":
+            return self.get_feihua(model)
+        elif model == "飞机" or model == "智能" or model == "文科":
+            return self.get_renhua(model)
 if __name__ == '__main__':
     demo = demo_prompt()
     print(demo.get_feihua(model="官八股"))
