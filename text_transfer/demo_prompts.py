@@ -36,6 +36,8 @@ class demo_prompt():
             return self.get_feihua(model)
         elif model == "飞机" or model == "智能" or model == "文科":
             return self.get_renhua(model)
+        elif model == "相加":
+            return self.get_feihua("文艺辞藻") + self.get_renhua("智能")
 if __name__ == '__main__':
     demo = demo_prompt()
     print(demo.get_feihua(model="官八股"))

@@ -25,15 +25,31 @@ class entropy_calculate:
         # 这个是试图计算输入文段的词级别的Bigram熵。
         words = jieba.cut(text)
         bigram_measures = BigramAssocMeasures()
+        # finder = BigramCollocationFinder.from_words(words) # 这一段说是不对，出来是联合概率不是条件概率
+        # p_list = finder.score_ngrams(bigram_measures.raw_freq)
+        # H_Bigram = sum(-p[1] * np.log2(p[1]) for p in p_list)
+
+        # 示例修正代码
         finder = BigramCollocationFinder.from_words(words)
-        H_Bigram = sum(-p[1] * np.log2(p[1]) for p in finder.score_ngrams(bigram_measures.raw_freq))
+        bigrams = list(finder.ngram_fd.items())  # 获取Bigram频次
+        unigrams = finder.word_fd               # 获取Unigram频次
+
+        H_Bigram = 0.0
+        for (w1, w2), freq in bigrams:
+            p_joint = freq / finder.N           # 联合概率P(w1, w2)
+            p_conditional = freq / unigrams[w1] # 条件概率P(w2|w1)
+            H_Bigram -= p_joint * np.log2(p_conditional)  # 正确累加项     
+
+        H_Bigram = H_Bigram/ len(bigrams) # 有没有这个就是开不开平均值的区别。
         return H_Bigram
+    
     
     def calculate_zi_entropy(self,text):
         # 这个是计算输入文段的单字熵。
         fd = FreqDist(text)
         total = len(text)
         H_zi = -sum((count/total) * math.log2(count/total) for char, count in fd.items())
+        H_zi = H_zi / len(fd.items())
         return H_zi
     
     def calculate_concentration(self,text,top_percent=0.1):
@@ -81,7 +97,7 @@ class entropy_calculate:
     # 自定义分词与预处理
 
     def preprocess(self,text):
-        stopwords = ["的", "了", "是","在","和"]
+        stopwords = ["的", "了", "是","在","和","，","。","“","”","(",")"]
         return ' '.join([word for word in jieba.lcut(text) if word not in stopwords])
     
     def load_text(self,location):
@@ -216,14 +232,14 @@ if __name__ == "__main__":
     calculator = entropy_calculate()
     calculator.load_THUCNnews_random(1145)
     
-    text_tag = ["官八股","文艺辞藻","术语堆叠","飞机" ,"智能","文科"]
+    text_tag = ["官八股","文艺辞藻","术语堆叠","飞机" ,"智能","文科","相加"]
     for text_tag_single in text_tag:
         text = demo.get_text(text_tag_single)
         print(text)
         
-        print(calculator.calculate_Bigram(text))
-        print(calculator.calculate_zi_entropy(text))
-        print(calculator.calculate_concentration(text))
-        print(calculator.calculate_tfidf_concentration([text]))
+        print("H_Bigram="+str(calculator.calculate_Bigram(text)))
+        print("H_zi="+str(calculator.calculate_zi_entropy(text)))
+        print("bili="+str(calculator.calculate_concentration(text)))
+        print("tfidf="+str(calculator.calculate_tfidf_concentration([text])))
         # # print(calculator.calculate_tfidf_concentration([text],model="THUCNnews"))
-        print(calculator.calculate_kl_divergence(text))
+        print("kl="+str(calculator.calculate_kl_divergence(text)))
