@@ -51,6 +51,12 @@ MODEL_KWARGS = {
         'model': 'Qwen/QwQ-32B',
         'base_url': 'https://api.siliconflow.cn/v1',
         'api_key': os.getenv('SILLICON_API_KEY')  
+    },
+    "qianwen_search":
+    {
+        'model': 'qwen-plus',
+        'base_url': 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+        'api_key': os.getenv('QIANWEN_API_KEY')
     },  
     "local": {
         'model': "deepseek-r1:14b",

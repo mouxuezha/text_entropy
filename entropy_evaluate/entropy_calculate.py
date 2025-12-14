@@ -7,6 +7,8 @@ from nltk import BigramAssocMeasures, BigramCollocationFinder
 import jieba
 import numpy as np
 from nltk import FreqDist
+from nltk.util import ngrams
+from nltk.tokenize import word_tokenize
 import math,random,copy,pickle
 from collections import Counter
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -42,6 +44,40 @@ class entropy_calculate:
 
         H_Bigram = H_Bigram/ len(bigrams) # 有没有这个就是开不开平均值的区别。
         return H_Bigram
+
+    def calculate_Ngram(self,text,n=2):
+        # 这个是来个通用的计算Ngram的，需要选定N等于多少
+        tokens = word_tokenize(text)
+        
+        # 生成n-grams
+        n_grams = list(ngrams(tokens, n))
+        
+        # 统计频率
+        ngram_freq = Counter(n_grams)
+        prefix_freq = Counter(ngrams(tokens, n-1)) if n > 1 else Counter(tokens)
+        
+        # 计算条件概率
+        probabilities = {}
+        for gram, count in ngram_freq.items():
+            prefix = gram[:-1] if n > 1 else None
+            prefix_count = prefix_freq[prefix] if prefix else len(tokens)
+            probabilities[gram] = count / prefix_count
+        
+        # 讲道理到这儿还没完事呢，应该再根据这些概率算一个熵出来，但是还没太玩明白，难顶。
+        
+        entropy = 0.0
+        total_ngrams = len(n_grams)
+        
+        for ngram, count in ngram_freq.items():
+            context = ngram[:-1]  # 前n-1个词作为上下文
+            p_joint = count / total_ngrams  # 联合概率P(w1, w2, ..., wn)
+            p_conditional = count / prefix_freq[context]  # 条件概率P(wn | w1, w2, ..., wn-1)
+            
+            # 熵累加项: -P(w1..wn) * log2(P(wn|w1..wn-1))
+            entropy -= p_joint * math.log2(p_conditional)
+        
+        return entropy
+        return probabilities, ngram_freq        
     
     
     def calculate_zi_entropy(self,text):
@@ -236,8 +272,8 @@ if __name__ == "__main__":
     for text_tag_single in text_tag:
         text = demo.get_text(text_tag_single)
         print(text)
-        
         print("H_Bigram="+str(calculator.calculate_Bigram(text)))
+        print("H_Bigram2="+str(calculator.calculate_Ngram(text,n=2)))
         print("H_zi="+str(calculator.calculate_zi_entropy(text)))
         print("bili="+str(calculator.calculate_concentration(text)))
         print("tfidf="+str(calculator.calculate_tfidf_concentration([text])))

@@ -24,16 +24,28 @@ class ModelCommOpenAI():
         base_url = self.model_kwargs['base_url']
         self.client = OpenAI(api_key=api_key, base_url=base_url)
 
-    def communicate_with_model(self, message,system_promt = ""):
+    def communicate_with_model(self, message,system_promt = "",enable_search=False):
         self.save_txt(message)    
-        response = self.client.chat.completions.create(
-        model=self.model_kwargs["model"],
-        messages=[
-            {"role": "system", "content": system_promt},
-            {"role": "user", "content": message}
-            ]
-        )
-
+        if enable_search:
+            # 带搜索
+            
+            response = self.client.chat.completions.create(
+            model=self.model_kwargs["model"],
+            messages=[
+                {"role": "system", "content": system_promt},
+                {"role": "user", "content": message}
+                ],
+            extra_body={"enable_search": True}
+            )
+        else:
+            # 这个是不带搜索的
+            response = self.client.chat.completions.create(
+            model=self.model_kwargs["model"],
+            messages=[
+                {"role": "system", "content": system_promt},
+                {"role": "user", "content": message}
+                ]
+            )
         jieguo = response.choices[0].message.content
         self.save_txt(jieguo)
         return jieguo
@@ -54,9 +66,17 @@ class ModelCommOpenAI():
 
 
 if __name__ == '__main__':
-    flag = 0
+    flag = 1
     if flag == 0 :
         communication = ModelCommOpenAI(model_name='deepseek2')
         test_str = "你好，测试大模型 API调用是否成功，我们成功了吗？"
         ret = communication.communicate_with_model(test_str)
         print(ret)   
+    elif flag == 1:
+        # 看这意思可能得做个投票机制，因为它经常说的有问题。但是吧，通常也不完全错。
+        communication = ModelCommOpenAI(model_name='qianwen_search')
+        # test_str = "你好，测试大模型的搜索功能，请搜一下宝可梦中俗称“地龙”的烈咬陆鲨，它各类种族值分别是多少？并给出资料来源。" # 速度种族说错了。加了要资料来源之后就说对了。
+        # test_str = "你好，测试大模型的搜索功能，请搜一下北京明天的天气如何？并给出资料来源"
+        test_str = "你好，测试大模型的搜索功能，今天是2025年12月14日，请搜一下美联储上一次降息是什么时候？降了多少？并给出资料来源" # 不给日期说不对，给了日期能说对。
+        ret = communication.communicate_with_model(test_str,enable_search=True)
+        print(ret)
