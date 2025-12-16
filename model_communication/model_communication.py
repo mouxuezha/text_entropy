@@ -5,7 +5,7 @@ print(root_path)
 sys.path.append(root_path)
 
 from openai import OpenAI
-from model_config import *
+from model_communication.model_config import *
 
 class ModelCommOpenAI():
     # 来个简化版的,不依赖于langchain的。突出一个防止叠床架屋出问题。
