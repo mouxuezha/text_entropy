@@ -273,7 +273,7 @@ if __name__ == "__main__":
         text = demo.get_text(text_tag_single)
         print(text)
         print("H_Bigram="+str(calculator.calculate_Bigram(text)))
-        print("H_Bigram2="+str(calculator.calculate_Ngram(text,n=2)))
+        print("H_Ngram2="+str(calculator.calculate_Ngram(text,n=2)))
         print("H_zi="+str(calculator.calculate_zi_entropy(text)))
         print("bili="+str(calculator.calculate_concentration(text)))
         print("tfidf="+str(calculator.calculate_tfidf_concentration([text])))

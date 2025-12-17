@@ -86,7 +86,7 @@ class fact_check():
 
         return jieguo
     
-    
+    # 从功能区分的角度来看，这里面应该只管事实核查，而根据事实核查结果判分这步不应该放在这里面。
 
 if __name__ == "__main__":
     shishi = fact_check()
@@ -111,4 +111,4 @@ if __name__ == "__main__":
         check_jieguo1 = shishi.check_proposition_single(jieguo1[0])
         check_jieguo2 = shishi.check_concept_single(jieguo2[0])
         print(str(check_jieguo1))
-        print(str(check_jieguo2))        
+        print(str(check_jieguo2)) 
