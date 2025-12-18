@@ -26,6 +26,7 @@ class ModelCommOpenAI():
 
     def communicate_with_model(self, message,system_promt = "",enable_search=False):
         self.save_txt(message)    
+        print("communicating with LLM...")
         if enable_search:
             # 带搜索
             

@@ -257,6 +257,14 @@ class entropy_calculate:
 
         return text_list
     
+    def load_ss_book(self, num = 20):
+        # 这个就不应该来随机性了，顶多可以调一下顺序什么的。
+        print("unfinished yet")
+    
+    def load_reference_text(self):
+        text_reference = "当朝大学士，统共有五位"
+        return text_reference
+    
     def list_to_one(self,text_list):
         # 暴力出奇迹，合并成一个算了。
         return ' '.join(text_list)
@@ -266,7 +274,7 @@ if __name__ == "__main__":
     from text_transfer.demo_prompts import demo_prompt
     demo = demo_prompt()
     calculator = entropy_calculate()
-    calculator.load_THUCNnews_random(1145)
+    calculator.load_THUCNnews_random(1145) # 这个分开写就可以按需加载，赞美自己。
     
     text_tag = ["官八股","文艺辞藻","术语堆叠","飞机" ,"智能","文科","相加"]
     for text_tag_single in text_tag:
