@@ -10,7 +10,19 @@ from entropy_evaluate.entropy_score import entropy_score
 from text_transfer.demo_prompts import demo_prompt
     
 # 反对无限制的叠床架屋，这个就直接是到时候点起来重复做实验的了
-import json
+import json,functools,time 
+
+def timer_decorator(func):
+    @functools.wraps(func)  # 保留原函数的元信息
+    def wrapper(*args, **kwargs):
+        start_time = time.perf_counter()
+        result = func(*args, **kwargs)  # 执行原函数
+        end_time = time.perf_counter()
+        elapsed_time = end_time - start_time
+        print(f"函数 {func.__name__} 运行时间为: {elapsed_time:.6f} 秒")
+        return result
+    return wrapper
+
 
 class auto_run():
     def __init__(self):
@@ -40,33 +52,79 @@ class auto_run():
         
         # 逻辑上应该是以这个为主。这里reset了就应该相应重新计算entropy_score和fact_score
         # 这里来一个统一存结果的算了，断点续算能续上一点儿是一点儿。
-
+    
+    @timer_decorator
     def set_reference(self):
         # 这个是设置分数的参考的。
 
-        # 道理上应该是找一堆参考数据先算半天，把参考值算出来然后set进去。
-        self.entropy_score.set_reference()
+        N_ave = 5 # 重新计算这么多次，取得平均值。
 
+        data_list_list = [[] for _ in range(6)] # 有几个要标定的判据，这里就是几个空列表
+
+        for i in range(N_ave):
+            H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl = self.run_entropy_single(text_tag="参考")
+            data_single = [H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl] 
+            for i in range(len(data_list_list)): # 把它续到每一个自己的空列表里面。这么写能够少几行，所以这么写了。
+                data_list_list[i].append(data_single[i])
+
+        # 然后都算出所有的平均值
+        reference_list = [] 
+        for i in range(len(data_list_list)):
+            reference_list.append(sum(data_list_list[i])/N_ave)
+        
+        # 道理上应该是找一堆参考数据先算半天，把参考值算出来然后set进去。
+        self.entropy_score.set_reference(H_Bigram=reference_list[0],
+                                         H_Ngram2=reference_list[1],
+                                         H_zi=reference_list[2],
+                                         bili=reference_list[3],
+                                         tfidf=reference_list[4],
+                                         kl=reference_list[5]
+                                         ) # 这段还是不优雅，回头再看看怎么让它别那么累赘
+    
+    @timer_decorator
     def run_entropy_single(self,text_tag):
-        text = self.demo.get_text(text_tag)
-        H_Bigram = self.entropy_calculate.calculate_Bigram(text)
-        H_Ngram2 = self.entropy_calculate.calculate_Ngram(text,n=self.config_dict["n_Ngram"])
-        H_zi = self.entropy_calculate.calculate_zi_entropy(text)
-        bili = self.entropy_calculate.calculate_concentration(text)
-        tfidf = self.entropy_calculate.calculate_tfidf_concentration([text])
-        kl = self.entropy_calculate.calculate_kl_divergence(text)
+
+        if text_tag == "参考":
+            # 从别的数据源里读取
+            text = self.entropy_calculate.load_reference_text() # 这里面应该具备一定的随机性，来标记
+        else:
+            text = self.demo.get_text(text_tag)
+
+        # 这里也弄一个“算过了就不重新计算”的机制
+        if self.process_dict[text_tag]["get_propositions"]== False:
+            # 那就是这个还没算，得算
+            H_Bigram = self.entropy_calculate.calculate_Bigram(text)
+            H_Ngram2 = self.entropy_calculate.calculate_Ngram(text,n=self.config_dict["n_Ngram"])
+            H_zi = self.entropy_calculate.calculate_zi_entropy(text)
+            bili = self.entropy_calculate.calculate_concentration(text)
+            tfidf = self.entropy_calculate.calculate_tfidf_concentration([text])
+            kl = self.entropy_calculate.calculate_kl_divergence(text)
+            jieguo_list = [H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl] 
+            self.process_dict[text_tag]["jieguo"]["get_entropy"] = jieguo_list
+        else:
+            # 那就是这个算过了
+            jieguo_list = self.process_dict[text_tag]["jieguo"]["get_entropy"]
+            H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl = jieguo_list
         return H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl
     
+    @timer_decorator
+    def run_entropy_score(self,H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl):
+        # 这个是算分的
+        jieguo = self.entropy_score.get_entropy_score(H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl)
+
+        return jieguo 
+    
+    @timer_decorator
     def run_fact_single(self,text_tag):
         text = self.demo.get_text(text_tag)
         if self.process_dict[text_tag]["get_propositions"]== False: # 这些都是服务于断点续算的，大模型的API靠谱程度并不那么高。
-            jieguo1 = self.fact_check.get_propositions(text,n=self.config_dict["n_propositions"])
+            jieguo1 = self.fact_check.get_propositions(text,n=self.config_dict["n_propositions"]) # 提取出命题，以备事实核查
             self.process_dict[text_tag]["jieguo"]["get_propositions"] = jieguo1
         else:
             jieguo1 = self.process_dict[text_tag]["jieguo"]["get_propositions"]
         
         if self.process_dict[text_tag]["get_concepts"]== False:
-            jieguo2 = self.fact_check.get_concepts(text,n=self.config_dict["n_concepts"])
+            jieguo2 = self.fact_check.get_concepts(text,n=self.config_dict["n_concepts"])# 提取出概念，以备事实核查
             self.process_dict[text_tag]["jieguo"]["get_concepts"] = jieguo2
         else:
             jieguo2 = self.process_dict[text_tag]["jieguo"]["get_concepts"]
@@ -100,3 +158,64 @@ class auto_run():
             self.process_dict[text_tag]["all_done"] = False
         
         print(text_tag + " check_all_done: " + str(self.process_dict[text_tag]["all_done"]) )
+    
+    def check_entropys_done(self,text_tags):
+        # 如果所有的entropy相关的都算完了，就返回True，否则就返回False。
+        flag_done = True
+        for text_tag in text_tags:
+            # 逻辑与运算，全部完成才是真的完成。
+            flag_done = flag_done and self.process_dict[text_tag]["entropy_calculate"]
+        
+        return flag_done
+    
+    @timer_decorator
+    def run(self,text_tags):
+        # 这个就是拟用于主要做实验的了，优化性能和断点续算，期望实现暴毙了之后点一下还能照着之前的继续算。
+        
+        # 要计算哪些，列表直接在这里改是不可取的，因为要兼顾独立的set reference
+        # text_tags = ["官八股","文艺辞藻","术语堆叠","飞机" ,"智能","文科"]
+
+        # 要是熵那部分没计算完，就先把数据集加载进来。否则就别加载。
+        flag_entropys_done = self.check_entropys_done(text_tags)
+
+        if not(flag_entropys_done): # 显然，这么写的话在这里可以简单地控制是开还是不开
+            # 这个就是没算完，那就加载文本。
+            self.entropy_calculate.load_THUCNnews_random(1145) 
+        
+            # 然后算熵。
+            for text_tag in text_tags:
+                # 有返回值，但是既然已经成功记录在大的dict里面了，那么返回值的意义就不是那么大了。
+                H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl = self.run_entropy_single(text_tag)
+        
+                # 然后算分
+                entropy_jieguo = self.entropy_score.get_entropy_score(H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl)
+                print(text_tag + " entropy_jieguo: " + str(entropy_jieguo))
+
+                # 然后记录一下，算过了。
+                self.process_dict[text_tag]["entropy_calculate"] = True
+                self.process_dict[text_tag]["jieguo"]["get_entropy"] = [H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl]
+                self.process_dict[text_tag]["jieguo"]["entropy_score"] = entropy_jieguo
+
+        # 然后开始算事实核查。
+        for text_tag in text_tags:
+            check_jieguo1,check_jieguo2 = self.run_fact_single(text_tag)
+            fact_jieguo = self.fact_score.get_score_fact(check_jieguo1,check_jieguo2)
+            
+            # 然后记录结果
+            self.process_dict[text_tag]["fact_score_jieguo"] = fact_jieguo
+        
+        # 然后最后检测一下
+        for text_tag in text_tags:
+            self.check_all_done()
+
+
+if __name__ == "__main__":
+    # 这个就是拟用于主要做实验的了，优化性能和断点续算，期望实现暴毙了之后点一下还能照着之前的继续算。
+    flag = 0 
+    shishi = auto_run()
+    if flag == 0:
+        # 那就是初始化，加载一段东西然后算reference数据
+        shishi.set_reference()
+    elif flag == 1:
+        # 那就是直接跑
+        shishi.run()

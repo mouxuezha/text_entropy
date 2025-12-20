@@ -257,9 +257,25 @@ class entropy_calculate:
 
         return text_list
     
-    def load_ss_book(self, num = 20):
-        # 这个就不应该来随机性了，顶多可以调一下顺序什么的。
-        print("unfinished yet")
+    def load_SSBooks(self, num = 20):
+        # 这个就不应该来随机性了，顶多可以调一下顺序什么的。现在还写不了，回头看看数据集到底长啥样
+        self.set_reference_location(model="SSBooks")
+        location = self.data_location
+        book_list = os.listdir(location)
+        text_list = [] 
+
+        for book_single in book_list:
+            # 先来个最简单的，全都读取进来。
+            text_single = self.load_text(os.path.join(location,book_single))
+            
+            text_list.append(copy.deepcopy(text_single))
+
+            print("load_SSBooks: loading..." + book_single)
+        
+        # 看看，直接读能不能好使
+        self.text_list = text_list
+        return text_list
+
     
     def load_reference_text(self):
         text_reference = "当朝大学士，统共有五位"
@@ -269,21 +285,34 @@ class entropy_calculate:
         # 暴力出奇迹，合并成一个算了。
         return ' '.join(text_list)
     
+    def set_reference_location(self, model="SSBooks"):
+        # model就是那里面的文件夹名称了SSBooks或者THUCNews
+        self.data_location = "D:/data/" + model
+        print("set_reference_location: data_location="+self.data_location)
+        return self.data_location
+
+
+    
 if __name__ == "__main__":
     # 先搞一点在这里试一下看看成色。
-    from text_transfer.demo_prompts import demo_prompt
-    demo = demo_prompt()
-    calculator = entropy_calculate()
-    calculator.load_THUCNnews_random(1145) # 这个分开写就可以按需加载，赞美自己。
-    
-    text_tag = ["官八股","文艺辞藻","术语堆叠","飞机" ,"智能","文科","相加"]
-    for text_tag_single in text_tag:
-        text = demo.get_text(text_tag_single)
-        print(text)
-        print("H_Bigram="+str(calculator.calculate_Bigram(text)))
-        print("H_Ngram2="+str(calculator.calculate_Ngram(text,n=2)))
-        print("H_zi="+str(calculator.calculate_zi_entropy(text)))
-        print("bili="+str(calculator.calculate_concentration(text)))
-        print("tfidf="+str(calculator.calculate_tfidf_concentration([text])))
-        # # print(calculator.calculate_tfidf_concentration([text],model="THUCNnews"))
-        print("kl="+str(calculator.calculate_kl_divergence(text)))
+    flag = 0 
+    if flag == 0:
+        from text_transfer.demo_prompts import demo_prompt
+        demo = demo_prompt()
+        calculator = entropy_calculate()
+        calculator.load_THUCNnews_random(1145) # 这个分开写就可以按需加载，赞美自己。
+        
+        text_tag = ["官八股","文艺辞藻","术语堆叠","飞机" ,"智能","文科","相加"]
+        for text_tag_single in text_tag:
+            text = demo.get_text(text_tag_single)
+            print(text)
+            print("H_Bigram="+str(calculator.calculate_Bigram(text)))
+            print("H_Ngram2="+str(calculator.calculate_Ngram(text,n=2)))
+            print("H_zi="+str(calculator.calculate_zi_entropy(text)))
+            print("bili="+str(calculator.calculate_concentration(text)))
+            print("tfidf="+str(calculator.calculate_tfidf_concentration([text])))
+            # # print(calculator.calculate_tfidf_concentration([text],model="THUCNnews"))
+            print("kl="+str(calculator.calculate_kl_divergence(text)))
+    elif flag == 1:
+        calculator = entropy_calculate()
+        calculator.load_THUCNnews_random(1145) # 这个分开写就可以按需加载，赞美自己。
