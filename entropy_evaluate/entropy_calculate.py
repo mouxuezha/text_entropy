@@ -42,7 +42,7 @@ class entropy_calculate:
             p_conditional = freq / unigrams[w1] # 条件概率P(w2|w1)
             H_Bigram -= p_joint * np.log2(p_conditional)  # 正确累加项     
 
-        H_Bigram = H_Bigram/ len(bigrams) # 有没有这个就是开不开平均值的区别。
+        # H_Bigram = H_Bigram/ len(bigrams) # 有没有这个就是开不开平均值的区别。  # 进一步的说法，道理上貌似不应该手动除
         return H_Bigram
 
     def calculate_Ngram(self,text,n=2):
@@ -278,7 +278,9 @@ class entropy_calculate:
 
     
     def load_reference_text(self):
-        text_reference = "当朝大学士，统共有五位"
+        # text_reference = "当朝大学士，统共有五位"
+        # 直接从示例里面拿一个好了。
+        text_reference = self.text_list[0]
         return text_reference
     
     def list_to_one(self,text_list):
@@ -295,12 +297,13 @@ class entropy_calculate:
     
 if __name__ == "__main__":
     # 先搞一点在这里试一下看看成色。
-    flag = 0 
+    flag = 0
     if flag == 0:
         from text_transfer.demo_prompts import demo_prompt
         demo = demo_prompt()
         calculator = entropy_calculate()
-        calculator.load_THUCNnews_random(1145) # 这个分开写就可以按需加载，赞美自己。
+        # calculator.load_THUCNnews_random(1145) # 这个分开写就可以按需加载，赞美自己。
+        calculator.load_SSBooks(20)
         
         text_tag = ["官八股","文艺辞藻","术语堆叠","飞机" ,"智能","文科","相加"]
         for text_tag_single in text_tag:
@@ -315,4 +318,5 @@ if __name__ == "__main__":
             print("kl="+str(calculator.calculate_kl_divergence(text)))
     elif flag == 1:
         calculator = entropy_calculate()
-        calculator.load_THUCNnews_random(1145) # 这个分开写就可以按需加载，赞美自己。
+        # calculator.load_THUCNnews_random(1145) # 这个分开写就可以按需加载，赞美自己。
+        calculator.load_SSBooks(20)# 看看能不能正常加载

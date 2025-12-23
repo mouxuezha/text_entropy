@@ -56,3 +56,5 @@ class entropy_score:
             print("load_reference error:",e)
             self.reference_dict = {}
 
+        return self.reference_dict
+

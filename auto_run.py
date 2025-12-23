@@ -34,12 +34,12 @@ class auto_run():
         self.process_location = "auto_test\process_dict.json"
         self.demo = demo_prompt()
         self.config_dict = {} 
-        self.config_dict["n_Ngram"] =2
+        self.config_dict["n_Ngram"] = 2
         self.config_dict["n_propositions"] = 5 
         self.config_dict["n_concepts"] = 5
         pass 
 
-    def reset_process_dict(self,target_name_list):
+    def reset_process_dict(self,target_name_list=["参考"]):
         # 把要处理的名字都弄进来。记载各个部分都处理完没有
         for target_name_single in target_name_list:
             self.process_dict[target_name_single] = {"entropy_calculate":False,
@@ -56,6 +56,10 @@ class auto_run():
     @timer_decorator
     def set_reference(self):
         # 这个是设置分数的参考的。
+        
+        # 上来还是得先把参考数据加载进来
+        self.entropy_calculate.load_SSBooks(20)
+        self.reset_process_dict() # 默认的，重置为参考模式
 
         N_ave = 5 # 重新计算这么多次，取得平均值。
 
@@ -63,7 +67,7 @@ class auto_run():
 
         for i in range(N_ave):
             H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl = self.run_entropy_single(text_tag="参考")
-            data_single = [H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl] 
+            data_single = [H_Bigram,H_Ngram2,H_zi,bili,tfidf[0],kl] 
             for i in range(len(data_list_list)): # 把它续到每一个自己的空列表里面。这么写能够少几行，所以这么写了。
                 data_list_list[i].append(data_single[i])
 
@@ -91,8 +95,20 @@ class auto_run():
             text = self.demo.get_text(text_tag)
 
         # 这里也弄一个“算过了就不重新计算”的机制
-        if self.process_dict[text_tag]["get_propositions"]== False:
-            # 那就是这个还没算，得算
+        flag_calculated = False
+        if text_tag in self.process_dict:
+            if self.process_dict[text_tag]["get_propositions"]== False:
+                # 那就是这个还没算，得算
+                flag_calculated = False
+            else:
+                # 那就是这个算过了
+                flag_calculated = True
+        else:
+            # 那就是这个Tag还没初始化
+            flag_calculated = False
+        
+        # 然后再统一处理一下。
+        if flag_calculated == False:
             H_Bigram = self.entropy_calculate.calculate_Bigram(text)
             H_Ngram2 = self.entropy_calculate.calculate_Ngram(text,n=self.config_dict["n_Ngram"])
             H_zi = self.entropy_calculate.calculate_zi_entropy(text)
@@ -101,10 +117,10 @@ class auto_run():
             kl = self.entropy_calculate.calculate_kl_divergence(text)
             jieguo_list = [H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl] 
             self.process_dict[text_tag]["jieguo"]["get_entropy"] = jieguo_list
-        else:
-            # 那就是这个算过了
+        elif flag_calculated == True:
             jieguo_list = self.process_dict[text_tag]["jieguo"]["get_entropy"]
-            H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl = jieguo_list
+            H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl = jieguo_list            
+
         return H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl
     
     @timer_decorator
@@ -180,7 +196,8 @@ class auto_run():
 
         if not(flag_entropys_done): # 显然，这么写的话在这里可以简单地控制是开还是不开
             # 这个就是没算完，那就加载文本。
-            self.entropy_calculate.load_THUCNnews_random(1145) 
+            # self.entropy_calculate.load_THUCNnews_random(1145) 
+            self.entropy_calculate.load_SSBooks(20)
         
             # 然后算熵。
             for text_tag in text_tags:
