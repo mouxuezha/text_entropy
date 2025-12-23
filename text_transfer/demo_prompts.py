@@ -38,6 +38,10 @@ class demo_prompt():
             return self.get_renhua(model)
         elif model == "相加":
             return self.get_feihua("文艺辞藻") + self.get_renhua("智能")
+        elif model in ["于北辰1","于北辰2","Palantir1","Palantir2","军工废话1"]:
+            return self.get_mubiao_feihua(model)
+        elif model in ["观军","彩云"]:
+            return self.get_mubiao_renhua(model)
 
     def get_mubiao_feihua(self,model="于北辰2"):
         if model == "于北辰1":

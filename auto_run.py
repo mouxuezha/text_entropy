@@ -31,7 +31,7 @@ class auto_run():
         self.fact_check = fact_check()
         self.fact_score = fact_score()
         self.process_dict = {} # 这个标记要弄哪些、哪些已经弄完了。这个也是存一下
-        self.process_location = "auto_test\process_dict.json"
+        self.process_location = "auto_test/process_dict.json"
         self.demo = demo_prompt()
         self.config_dict = {} 
         self.config_dict["n_Ngram"] = 2
@@ -39,16 +39,26 @@ class auto_run():
         self.config_dict["n_concepts"] = 5
         pass 
 
-    def reset_process_dict(self,target_name_list=["参考"]):
+    def reset_process_dict(self,target_name_list=["参考"],model="normal"):
         # 把要处理的名字都弄进来。记载各个部分都处理完没有
         for target_name_single in target_name_list:
-            self.process_dict[target_name_single] = {"entropy_calculate":False,
-                                                     "get_propositions":False,
-                                                     "get_concepts":False,
-                                                     "check_propositions":False,
-                                                     "check_concepts":False,
-                                                     "all_done":False,
-                                                     "jieguo":{}}
+            flag_reset = True
+            if model == "normal":
+                # 那就是常规模式，只把没有的初始化
+                if target_name_single in self.process_dict:
+                    flag_reset = False
+                else:
+                    flag_reset = True
+            elif model == "force":
+                flag_reset = True # 不管，全都初始化
+            if flag_reset:
+                self.process_dict[target_name_single] = {"entropy_calculate":False,
+                                                        "get_propositions":False,
+                                                        "get_concepts":False,
+                                                        "check_propositions":False,
+                                                        "check_concepts":False,
+                                                        "all_done":False,
+                                                        "jieguo":{}}
         
         # 逻辑上应该是以这个为主。这里reset了就应该相应重新计算entropy_score和fact_score
         # 这里来一个统一存结果的算了，断点续算能续上一点儿是一点儿。
@@ -189,7 +199,14 @@ class auto_run():
         # 这个就是拟用于主要做实验的了，优化性能和断点续算，期望实现暴毙了之后点一下还能照着之前的继续算。
         
         # 要计算哪些，列表直接在这里改是不可取的，因为要兼顾独立的set reference
-        # text_tags = ["官八股","文艺辞藻","术语堆叠","飞机" ,"智能","文科"]
+        
+        try:
+            self.load_jieguo()
+        except:
+            print("auto_run: 没有加载结果，如果这不是第一把，那就有问题了。")
+            pass 
+
+        self.reset_process_dict(text_tags) # 默认的，重置为参考模式
 
         # 要是熵那部分没计算完，就先把数据集加载进来。否则就别加载。
         flag_entropys_done = self.check_entropys_done(text_tags)
@@ -197,7 +214,7 @@ class auto_run():
         if not(flag_entropys_done): # 显然，这么写的话在这里可以简单地控制是开还是不开
             # 这个就是没算完，那就加载文本。
             # self.entropy_calculate.load_THUCNnews_random(1145) 
-            self.entropy_calculate.load_SSBooks(20)
+            self.entropy_calculate.load_SSBooks(20)  # 用这个的话，加载文本很快，倒是就没什么特别的所谓了。
         
             # 然后算熵。
             for text_tag in text_tags:
@@ -205,13 +222,14 @@ class auto_run():
                 H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl = self.run_entropy_single(text_tag)
         
                 # 然后算分
-                entropy_jieguo = self.entropy_score.get_entropy_score(H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl)
+                entropy_jieguo = self.entropy_score.get_entropy_score(H_Bigram=H_Bigram,H_Ngram2=H_Ngram2,H_zi=H_zi,bili=bili,tfidf=tfidf[0],kl=kl)
                 print(text_tag + " entropy_jieguo: " + str(entropy_jieguo))
 
                 # 然后记录一下，算过了。
                 self.process_dict[text_tag]["entropy_calculate"] = True
-                self.process_dict[text_tag]["jieguo"]["get_entropy"] = [H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl]
+                self.process_dict[text_tag]["jieguo"]["get_entropy"] = [H_Bigram,H_Ngram2,H_zi,bili,tfidf[0],kl]
                 self.process_dict[text_tag]["jieguo"]["entropy_score"] = entropy_jieguo
+                self.save_jieguo()
 
         # 然后开始算事实核查。
         for text_tag in text_tags:
@@ -224,15 +242,28 @@ class auto_run():
         # 然后最后检测一下
         for text_tag in text_tags:
             self.check_all_done()
+    
+    def save_jieguo(self):
+        # 多存，好好存
+        with open(self.process_location, "w") as f:
+            json.dump(self.process_dict, f, indent=4, ensure_ascii=False)
+        print("auto_run: 结果已保存...")
+    
+    def load_jieguo(self):
+        with open(self.process_location, "r") as f:
+            self.process_dict = json.load(f)
+        print("auto_run: 结果已加载...")
 
 
 if __name__ == "__main__":
     # 这个就是拟用于主要做实验的了，优化性能和断点续算，期望实现暴毙了之后点一下还能照着之前的继续算。
-    flag = 0 
+    flag = 1
     shishi = auto_run()
     if flag == 0:
         # 那就是初始化，加载一段东西然后算reference数据
         shishi.set_reference()
     elif flag == 1:
         # 那就是直接跑
-        shishi.run()
+        # text_tags = ["观军","彩云","于北辰1","于北辰2","Palantir1","Palantir2","军工废话1","官八股","文艺辞藻","术语堆叠","飞机" ,"智能","文科"]  # 这个是完全体测例，但是调试阶段不需要那么完全。
+        text_tags = ["观军","于北辰1","军工废话1","术语堆叠","飞机" ,"智能","文科"]# 这个是减少了一部分的。
+        shishi.run(text_tags)

@@ -2,16 +2,16 @@ import json
 
 class entropy_score:
     def __init__(self):
-        self.save_location = "auto_test\entropy_score_data.json"
-        self.reference_location = "auto_test\entropy_score_reference.json"
+        # self.save_location = "auto_test\entropy_score_data.json"
+        self.reference_location = "auto_test/entropy_score_reference.json"
         
-        # 如果那个JSON已经有了，就读取进来。如果没有，就初始化为一个空的JSON。
-        try:
-            with open(self.save_location, "r") as f:
-                self.score_data = json.load(f)
-        except Exception as e:
-            print("load score_data error:",e)
-            self.score_data = {}
+        # # 如果那个JSON已经有了，就读取进来。如果没有，就初始化为一个空的JSON。
+        # try:
+        #     with open(self.save_location, "r") as f:
+        #         self.score_data = json.load(f)
+        # except Exception as e:
+        #     print("load score_data error:",e)
+        #     self.score_data = {}
 
         self.reference_dict = self.load_reference() # 这个记录各个值的参考，以跟数据集接近为佳。
 
