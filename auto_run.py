@@ -146,12 +146,14 @@ class auto_run():
         if self.process_dict[text_tag]["get_propositions"]== False: # 这些都是服务于断点续算的，大模型的API靠谱程度并不那么高。
             jieguo1 = self.fact_check.get_propositions(text,n=self.config_dict["n_propositions"]) # 提取出命题，以备事实核查
             self.process_dict[text_tag]["jieguo"]["get_propositions"] = jieguo1
+            self.process_dict[text_tag]["get_propositions"] = True
         else:
             jieguo1 = self.process_dict[text_tag]["jieguo"]["get_propositions"]
         
         if self.process_dict[text_tag]["get_concepts"]== False:
             jieguo2 = self.fact_check.get_concepts(text,n=self.config_dict["n_concepts"])# 提取出概念，以备事实核查
             self.process_dict[text_tag]["jieguo"]["get_concepts"] = jieguo2
+            self.process_dict[text_tag]["get_concepts"]= True
         else:
             jieguo2 = self.process_dict[text_tag]["jieguo"]["get_concepts"]
 
@@ -161,17 +163,18 @@ class auto_run():
         check_jieguo1 = [] 
         check_jieguo2 = []
 
-        if self.process_dict[text_tag]["check_proposition"]== False:
+        if self.process_dict[text_tag]["check_propositions"]== False:
             for i in range(len(jieguo1)):
                 check_jieguo1_single = self.fact_check.check_proposition_single(jieguo1[i])
                 check_jieguo1.append(check_jieguo1_single)
             self.process_dict[text_tag]["jieguo"]["check_propositions"] = check_jieguo1
+            self.process_dict[text_tag]["check_propositions"]=True
         else:
             # 目前感觉理论上不会到这里，总之先写着吧
             check_jieguo1 = self.process_dict[text_tag]["jieguo"]["check_propositions"]
 
         for i in range(len(jieguo2)):
-            check_jieguo2_single = self.fact_check.check_proposition_single(jieguo2[i])
+            check_jieguo2_single = self.fact_check.check_concept_single(jieguo2[i])
             check_jieguo2.append(check_jieguo2_single)
 
         return check_jieguo1,check_jieguo2 # 分开，计算是计算，合分是合分。
@@ -234,7 +237,7 @@ class auto_run():
         # 然后开始算事实核查。
         for text_tag in text_tags:
             check_jieguo1,check_jieguo2 = self.run_fact_single(text_tag)
-            fact_jieguo = self.fact_score.get_score_fact(check_jieguo1,check_jieguo2)
+            fact_jieguo = self.fact_score.get_score_fact(check_jieguo1+check_jieguo2)
             
             # 然后记录结果
             self.process_dict[text_tag]["fact_score_jieguo"] = fact_jieguo
