@@ -8,6 +8,7 @@ from fact_check.fact_check import fact_check
 from entropy_evaluate.entropy_calculate import entropy_calculate
 from entropy_evaluate.entropy_score import entropy_score
 from text_transfer.demo_prompts import demo_prompt
+from post_process.post_analysis import post_analysis
     
 # 反对无限制的叠床架屋，这个就直接是到时候点起来重复做实验的了
 import json,functools,time 
@@ -234,12 +235,14 @@ class auto_run():
                 H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl = self.run_entropy_single(text_tag)
         
                 # 然后算分
-                entropy_jieguo = self.entropy_score.get_entropy_score(H_Bigram=H_Bigram,H_Ngram2=H_Ngram2,H_zi=H_zi,bili=bili,tfidf=tfidf[0],kl=kl)
+                if type(tfidf) ==list:
+                    tfidf=tfidf[0]
+                entropy_jieguo = self.entropy_score.get_entropy_score(H_Bigram=H_Bigram,H_Ngram2=H_Ngram2,H_zi=H_zi,bili=bili,tfidf=tfidf,kl=kl)
                 print(text_tag + " entropy_jieguo: " + str(entropy_jieguo))
 
                 # 然后记录一下，算过了。
                 self.process_dict[text_tag]["entropy_calculate"] = True
-                self.process_dict[text_tag]["jieguo"]["get_entropy"] = [H_Bigram,H_Ngram2,H_zi,bili,tfidf[0],kl]
+                self.process_dict[text_tag]["jieguo"]["get_entropy"] = [H_Bigram,H_Ngram2,H_zi,bili,tfidf,kl]
                 self.process_dict[text_tag]["jieguo"]["entropy_score"] = entropy_jieguo
                 self.save_jieguo()
 
@@ -249,7 +252,8 @@ class auto_run():
             fact_jieguo = self.fact_score.get_score_fact(check_jieguo1+check_jieguo2)
             
             # 然后记录结果
-            self.process_dict[text_tag]["fact_score_jieguo"] = fact_jieguo
+            self.process_dict[text_tag]["fact_score_jieguo"] = fact_jieguo # 历史遗留，这个是写多了。
+            self.process_dict[text_tag]["jieguo"]["fact_score_jieguo"] = fact_jieguo
             self.save_jieguo()
         
         # 然后最后检测一下
@@ -262,21 +266,41 @@ class auto_run():
             json.dump(self.process_dict, f, indent=4, ensure_ascii=False)
         print("auto_run: 结果已保存...")
     
-    def load_jieguo(self):
-        with open(self.process_location, "r") as f:
+    def load_jieguo(self,process_location=""):
+        
+        if os.path.exists(process_location):
+            load_location = process_location
+        else:
+            load_location = self.process_location
+
+        with open(load_location, "r") as f:
             self.process_dict = json.load(f)
         print("auto_run: 结果已加载...")
+
+    def run_post(self,text_tags):
+        # 画图啥的就在这里面调用了，还有数据分析的。
+
+        self.load_jieguo() # 这个必须成功load结果，不然就小丑了，所以不加异常处理
+
+        self.post_analysis = post_analysis() # 突出一个解耦，
+
+        self.post_analysis.show_jieguo_cmd(text_tags,self.process_dict)
+
+        pass
 
 
 if __name__ == "__main__":
     # 这个就是拟用于主要做实验的了，优化性能和断点续算，期望实现暴毙了之后点一下还能照着之前的继续算。
     flag = 1
     shishi = auto_run()
+    text_tags = ["观军","彩云","于北辰1","于北辰2","Palantir1","Palantir2","军工废话1","官八股","文艺辞藻","术语堆叠","飞机" ,"智能","文科"]  # 这个是完全体测例，但是调试阶段不需要那么完全。
+    # text_tags = ["观军","于北辰1","军工废话1","术语堆叠","飞机" ,"智能","文科"]# 这个是减少了一部分的。
     if flag == 0:
         # 那就是初始化，加载一段东西然后算reference数据
         shishi.set_reference()
     elif flag == 1:
         # 那就是直接跑
-        # text_tags = ["观军","彩云","于北辰1","于北辰2","Palantir1","Palantir2","军工废话1","官八股","文艺辞藻","术语堆叠","飞机" ,"智能","文科"]  # 这个是完全体测例，但是调试阶段不需要那么完全。
-        text_tags = ["观军","于北辰1","军工废话1","术语堆叠","飞机" ,"智能","文科"]# 这个是减少了一部分的。
         shishi.run(text_tags)
+    elif flag == 2:
+        # 这个是完事了后处理数据分析。
+        shishi.run_post(text_tags)
