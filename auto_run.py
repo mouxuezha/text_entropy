@@ -159,7 +159,8 @@ class auto_run():
 
         print(str(jieguo1))
         print(str(jieguo2))
-        
+        self.save_jieguo()
+
         check_jieguo1 = [] 
         check_jieguo2 = []
 
@@ -172,11 +173,19 @@ class auto_run():
         else:
             # 目前感觉理论上不会到这里，总之先写着吧
             check_jieguo1 = self.process_dict[text_tag]["jieguo"]["check_propositions"]
+        self.save_jieguo()
 
-        for i in range(len(jieguo2)):
-            check_jieguo2_single = self.fact_check.check_concept_single(jieguo2[i])
-            check_jieguo2.append(check_jieguo2_single)
-
+        if self.process_dict[text_tag]["check_concepts"]== False:
+            for i in range(len(jieguo2)):
+                check_jieguo2_single = self.fact_check.check_concept_single(jieguo2[i])
+                check_jieguo2.append(check_jieguo2_single)
+            self.process_dict[text_tag]["jieguo"]["check_concepts"] = check_jieguo2
+            self.process_dict[text_tag]["check_concepts"]=True
+        else:
+            # 目前感觉理论上不会到这里，总之先写着吧
+            check_jieguo2 = self.process_dict[text_tag]["jieguo"]["check_concepts"]
+        self.save_jieguo()
+        
         return check_jieguo1,check_jieguo2 # 分开，计算是计算，合分是合分。
     
     def check_all_done(self,text_tag):
@@ -241,10 +250,11 @@ class auto_run():
             
             # 然后记录结果
             self.process_dict[text_tag]["fact_score_jieguo"] = fact_jieguo
+            self.save_jieguo()
         
         # 然后最后检测一下
         for text_tag in text_tags:
-            self.check_all_done()
+            self.check_all_done(text_tag)
     
     def save_jieguo(self):
         # 多存，好好存

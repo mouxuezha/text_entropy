@@ -26,24 +26,29 @@ class fact_score:
         
         for check_proposition in check_proposition_list:
             jieguo_single = check_proposition["核实"]
-            if jieguo_single["真值"] == True:
-                # 那就认为命题核实为真
-                pass
-                if jieguo_single["置信度"] == "不确定":
-                    score_proposition += 0.5 / geshu
-                elif jieguo_single["置信度"] == "较可能":
-                    score_proposition += 1 / geshu
-                elif jieguo_single["置信度"] == "很可能":
-                    score_proposition += 2 / geshu
-            elif jieguo_single["真值"] == False:
-                # 那就认为命题核实为假
-                if jieguo_single["置信度"] == "不确定":
-                    score_proposition += -0.5 / geshu
-                elif jieguo_single["置信度"] == "较可能":
-                    score_proposition += -1 / geshu
-                elif jieguo_single["置信度"] == "很可能":
-                    score_proposition += -2 / geshu
-        
+            if not("真值" in jieguo_single):
+                # 那就是前面出现异常了，没有成功核实
+                print("fact_score:前面出现异常了，没有成功核实")
+                pass 
+            else:
+                if jieguo_single["真值"] == True:
+                    # 那就认为命题核实为真
+                    pass
+                    if jieguo_single["置信度"] == "不确定":
+                        score_proposition += 0.5 / geshu
+                    elif jieguo_single["置信度"] == "较可能":
+                        score_proposition += 1 / geshu
+                    elif jieguo_single["置信度"] == "很可能":
+                        score_proposition += 2 / geshu
+                elif jieguo_single["真值"] == False:
+                    # 那就认为命题核实为假
+                    if jieguo_single["置信度"] == "不确定":
+                        score_proposition += -0.5 / geshu
+                    elif jieguo_single["置信度"] == "较可能":
+                        score_proposition += -1 / geshu
+                    elif jieguo_single["置信度"] == "很可能":
+                        score_proposition += -2 / geshu
+            
         return score_proposition
     
     def get_score_fact(self,check_fact_list):
