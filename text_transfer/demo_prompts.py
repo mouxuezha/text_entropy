@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 
 class demo_prompt():
     def __init__(self):
+        self.set_tags_map()
         pass
 
     def get_feihua(self,model="官八股"):
@@ -66,7 +67,31 @@ class demo_prompt():
 
         return mubiao_prompt
     
-
+    def set_tags_map(self):
+        # 这个用来生成一个从中文到英文的tag的映射。
+        self.tags_map = {
+            "官八股": "Official",
+            "飞机": "Aircraft",
+            "智能": "Intelligence",
+            "文科": "Lenin",
+            "术语堆叠": "Terminology",
+            "文艺辞藻": "Literary",
+            "相加": "Addition",
+            "于北辰1": "SocialMedia1",
+            "于北辰2": "SocialMedia2",
+            "Palantir1": "Palantir1",
+            "Palantir2": "Palantir2",
+            "军工废话1": "SocialMedia3",
+            "观军": "SocialMedia4",
+            "彩云": "SocialMedia5",
+        }
+    
+    def tag_to_English(self, tag):
+        if tag in self.tags_map:
+            jieguo = self.tags_map[tag]
+        else:
+            jieguo = "Undefined"
+        return jieguo
 
 if __name__ == '__main__':
     demo = demo_prompt()

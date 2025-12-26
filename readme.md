@@ -73,3 +73,6 @@
 还是有点缺乏必胜信念，不够“心流”。可能是没有确定要投哪里所致。管他呢总之先写起来吧。这回不一样，这回先写方法和内容，然后再来写前面的和后面的。
 
 完全基于网络的fact check也有局限性。太新的概念它可能不知道，会check出幻觉，但是目前没有什么特别的说法。
+
+MDPI也是个说法，罢了。还不一定蹭的上https://www.mdpi.com/journal/technologies/about
+或者springer的类似这种的？https://link.springer.com/journal/42452
