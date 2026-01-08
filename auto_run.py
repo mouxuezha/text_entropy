@@ -286,7 +286,15 @@ class auto_run():
 
         self.post_analysis.show_jieguo_cmd(text_tags,self.process_dict)
         
+        # 这个是要了参考的
+        # values_reference = self.entropy_score.get_reference_list() # 从它应该在的地方，把reference取出来
+        # self.post_analysis.huatu_radar(text_tags,self.process_dict,values_reference=values_reference)
+        
+        # 这个是不要参考的
         self.post_analysis.huatu_radar(text_tags,self.process_dict)
+
+        # 来个画直方图的。
+        
 
         pass
 
@@ -295,8 +303,12 @@ if __name__ == "__main__":
     # 这个就是拟用于主要做实验的了，优化性能和断点续算，期望实现暴毙了之后点一下还能照着之前的继续算。
     flag = 2
     shishi = auto_run()
-    text_tags = ["观军","彩云","于北辰1","于北辰2","Palantir1","Palantir2","军工废话1","官八股","文艺辞藻","术语堆叠","飞机" ,"智能","文科"]  # 这个是完全体测例，但是调试阶段不需要那么完全。
+    # text_tags = ["观军","彩云","于北辰1","于北辰2","Palantir1","Palantir2","军工废话1","官八股","文艺辞藻","术语堆叠","飞机" ,"智能","文科"]  # 这个是完全体测例，但是调试阶段不需要那么完全。
     # text_tags = ["观军","于北辰1","军工废话1","术语堆叠","飞机" ,"智能","文科"]# 这个是减少了一部分的。
+
+    # text_tags = ["飞机", "智能", "文科", "官八股","文艺辞藻","术语堆叠"] # 这个是前面一半。
+    text_tags = ["飞机", "观军", "于北辰1","于北辰2","Palantir1","Palantir2","军工废话1"]  # 这个是后面一半。
+
     if flag == 0:
         # 那就是初始化，加载一段东西然后算reference数据
         shishi.set_reference()

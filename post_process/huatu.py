@@ -967,7 +967,8 @@ class huatu():
         angles += angles[:1]
 
         fig, ax = plt.subplots(figsize=(geshu, geshu), subplot_kw=dict(polar=True))
-
+        plt.rcParams['font.family'] = 'Times New Roman'
+        font_style_axis = {'family': 'Times New Roman', 'size': 12, 'weight': 'normal'}
         # 分别绘制三个系列，使用不同颜色和标签
         # ax.fill(angles, values1, 'b', alpha=0.25, label=labels[0])
         # ax.plot(angles, values1, 'b', linewidth=2)
@@ -978,16 +979,16 @@ class huatu():
         for i in range(len(values_list)):
             values_n = values_list[i]
             yanse = self.yanse[i]
-            ax.fill(angles, values_n, yanse, alpha=0.25, label=tags[i])
+            ax.fill(angles, values_n, yanse, alpha=0.75, label=tags[i])
             ax.plot(angles, values_n, yanse, linewidth=2)
 
 
         ax.set_xticks(angles[:-1])
-        ax.set_xticklabels(labels)
+        ax.set_xticklabels(labels,fontdict=font_style_axis)
         ax.set_yticklabels([])
 
         # 添加图例，通常放在图外避免遮挡
-        ax.legend(loc='upper right', bbox_to_anchor=(0.95, 0.93))
+        ax.legend(loc='upper right', bbox_to_anchor=(0.99, 0.99))
         
         flag_show = False 
         if flag_show:
@@ -1003,6 +1004,45 @@ class huatu():
                 print('MXairfoil: wenjianjia already there.')
             wenjianming_tu = wenjianjia + '/' + self.title + '.png'
             self.fig.savefig(wenjianming_tu,dpi=1200)        
+    
+    def huatu_histogram(self, value_list=[],labels=[],**kargs):
+        value_list = [11,22,99] 
+        labels = ["Text 1","Text 2","Text 3"] 
+        
+        kuan = 12  / 2.54
+        gao = 8 /2.54
+        fig, ax = plt.subplots(figsize=(kuan, gao))
+        plt.rcParams['font.family'] = 'Times New Roman'
+        font_style_axis = {'family': 'Times New Roman', 'size': 12, 'weight': 'normal'}
+
+        ax.bar(labels, value_list,edgecolor='black',color='#66ccff')
+        ax.set_xticks(range(len(labels)))
+        # 然后为这些位置设置标签，并可单独定义样式
+        ax.set_xticklabels(labels,
+                        rotation=30,
+                        ha='right',   # 水平对齐
+                        fontsize=12)   # 字体大小
+
+        ax.set_ylabel('Statistical score')
+        # ax.set_title('使用面向对象方法设置X轴标签')
+        plt.tight_layout()
+        # plt.show()
+
+        flag_show = True 
+        if flag_show:
+            plt.show()
+        else:
+            # 存图
+            # wenjianjia = self.location + '/' + self.title
+            wenjianjia = self.location + '/huatu'
+            self.fig = fig 
+            try:
+                os.mkdir(wenjianjia)
+            except:
+                print('MXairfoil: wenjianjia already there.')
+            wenjianming_tu = wenjianjia + '/' + self.title + '.png'
+            self.fig.savefig(wenjianming_tu,dpi=1200)     
+
 
     def norm_values(self,values_list):
         # 输进来的values，不管多少，都给它映射到1到10之间。
@@ -1161,9 +1201,11 @@ class Pjudge():
 
 if __name__ == '__main__':
     tu = huatu(0)
-    flag = 0 
+    flag = 1
     if flag == 0:
         tu.huatu_radar()
+    elif flag ==1:
+        tu.huatu_histogram()
     
     # try to get some universality. set the real_location according to diannao.
     # if os.environ['COMPUTERNAME'] == 'DESKTOP-GMBDOUR' :

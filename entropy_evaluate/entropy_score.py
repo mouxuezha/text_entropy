@@ -58,3 +58,9 @@ class entropy_score:
 
         return self.reference_dict
 
+    def get_reference_list(self):
+        # 这个是把参考值取出来，配合后面画图用的。
+        values_reference = [] 
+        for name_single in self.reference_dict:
+            values_reference.append(self.reference_dict[name_single])
+        return values_reference

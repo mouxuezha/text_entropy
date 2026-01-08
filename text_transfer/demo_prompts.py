@@ -69,23 +69,41 @@ class demo_prompt():
     
     def set_tags_map(self):
         # 这个用来生成一个从中文到英文的tag的映射。
+        # self.tags_map = {
+        #     "官八股": "Official",
+        #     "飞机": "Aircraft",
+        #     "智能": "Intelligence",
+        #     "文科": "Lenin",
+        #     "术语堆叠": "Terminology",
+        #     "文艺辞藻": "Literary",
+        #     "相加": "Addition",
+        #     "于北辰1": "SocialMedia1",
+        #     "于北辰2": "SocialMedia2",
+        #     "Palantir1": "Palantir1",
+        #     "Palantir2": "Palantir2",
+        #     "军工废话1": "SocialMedia3",
+        #     "观军": "SocialMedia4",
+        #     "彩云": "SocialMedia5",
+        #     "参考": "Reference"
+        # }
         self.tags_map = {
             "官八股": "Official",
-            "飞机": "Aircraft",
-            "智能": "Intelligence",
-            "文科": "Lenin",
-            "术语堆叠": "Terminology",
-            "文艺辞藻": "Literary",
+            "飞机": "Text 1",
+            "智能": "Text 2",
+            "文科": "Text 3",
+            "官八股": "Text 4",
+            "术语堆叠": "Text 6",
+            "文艺辞藻": "Text 5",
             "相加": "Addition",
-            "于北辰1": "SocialMedia1",
-            "于北辰2": "SocialMedia2",
-            "Palantir1": "Palantir1",
-            "Palantir2": "Palantir2",
-            "军工废话1": "SocialMedia3",
-            "观军": "SocialMedia4",
-            "彩云": "SocialMedia5",
+            "于北辰1": "Text 8",
+            "于北辰2": "Text 9",
+            "Palantir1": "Text 10",
+            "Palantir2": "Text 11",
+            "军工废话1": "Text 12",
+            "观军": "Text 7",
+            "彩云": "Text N",
+            "参考": "Reference"
         }
-    
     def tag_to_English(self, tag):
         if tag in self.tags_map:
             jieguo = self.tags_map[tag]
