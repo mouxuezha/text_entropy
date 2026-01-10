@@ -1,6 +1,7 @@
 # establish a universal huatu class
-# from pyexpat import model
-# from tkinter import N
+import matplotlib
+matplotlib.use('Qt5Agg')  
+
 from turtle import width
 from matplotlib.colors import Colormap
 import matplotlib.pyplot as plt
@@ -1006,29 +1007,39 @@ class huatu():
             self.fig.savefig(wenjianming_tu,dpi=1200)        
     
     def huatu_histogram(self, value_list=[],labels=[],**kargs):
-        value_list = [11,22,99] 
-        labels = ["Text 1","Text 2","Text 3"] 
+        # value_list = [11,22,99] 
+        # labels = ["Text 1","Text 2","Text 3"] 
         
         kuan = 12  / 2.54
-        gao = 8 /2.54
+        gao = 10 /2.54
         fig, ax = plt.subplots(figsize=(kuan, gao))
         plt.rcParams['font.family'] = 'Times New Roman'
-        font_style_axis = {'family': 'Times New Roman', 'size': 12, 'weight': 'normal'}
+        font_style_axis = {'family': 'Times New Roman', 'size': 10, 'weight': 'normal',"rotation":30,"ha":'right'}
+        
+        # 接收一下输入的东西
+        if "histogram_color" in kargs:
+            histogram_color = kargs["histogram_color"]
+        else:
+            histogram_color = "#66ccff"   
+            # histogram_color = "#39c5bb"
 
-        ax.bar(labels, value_list,edgecolor='black',color='#66ccff')
+        ax.bar(labels, value_list,edgecolor='black',color=histogram_color)
         ax.set_xticks(range(len(labels)))
         # 然后为这些位置设置标签，并可单独定义样式
-        ax.set_xticklabels(labels,
-                        rotation=30,
-                        ha='right',   # 水平对齐
-                        fontsize=12)   # 字体大小
+        ax.set_xticklabels(labels,fontdict=font_style_axis) 
+    
+        ax.set_ylabel('Statistical score',fontsize=font_style_axis["size"],fontfamily=font_style_axis["family"])
+        ax.tick_params(axis='y', labelsize=font_style_axis["size"],labelfontfamily=font_style_axis["family"])
+        
+        # 输入里如果有y轴范围就搞一个
+        if "ylim" in kargs:
+            ylim = kargs["ylim"]
+            ax.set_ylim(ylim[0],ylim[1])
 
-        ax.set_ylabel('Statistical score')
-        # ax.set_title('使用面向对象方法设置X轴标签')
         plt.tight_layout()
         # plt.show()
 
-        flag_show = True 
+        flag_show = False 
         if flag_show:
             plt.show()
         else:
@@ -1050,14 +1061,21 @@ class huatu():
         # index_ignore标记要无视掉哪些列。
         
         # 按列把数取出来
-        geshu = len(values_list[0])
+        try:
+            geshu = len(values_list[0]) 
+        except:
+            geshu = 1
+
         values_list_new = copy.deepcopy(values_list)
         
 
         for i in range(geshu):
             values_line = [] 
-            for values_single in values_list:
-                values_line.append(values_single[i])
+            try:
+                for values_single in values_list:
+                    values_line.append(values_single[i])
+            except:
+                values_line = copy.deepcopy(values_list)
         
             values_new = copy.deepcopy(values_line)
             # 先取出最大最小值
@@ -1072,9 +1090,14 @@ class huatu():
                 values_new[j] = ((values_line[j] - min_value) / delta_value * 9) + 1
             
             # 然后把算出来的值更新到values_list_new里面去
-            for k in range(len(values_list_new)):
-                values_single = values_list_new[k]
-                values_single[i] = values_new[k]
+            try:
+                for k in range(len(values_list_new)):
+                    values_single = values_list_new[k]
+                    values_single[i] = values_new[k]
+            except:
+                # 更新不了就算了，就说明是单列的
+                values_list_new = values_new
+                print('MXairfoil: norm_values: single column.')
 
         # 最后再检查一下维度 # 不对，解耦，别放在这里面
 

@@ -293,8 +293,11 @@ class auto_run():
         # 这个是不要参考的
         self.post_analysis.huatu_radar(text_tags,self.process_dict)
 
-        # 来个画直方图的。
-        
+        # 来个画直方图的。这个是统计分数的直方图
+        self.post_analysis.huatu_histogram(text_tags,self.process_dict)
+
+        # 这个是画一个事实核查部分的直方图
+        self.post_analysis.huatu_histogram_fact(text_tags,self.process_dict)
 
         pass
 
@@ -308,6 +311,12 @@ if __name__ == "__main__":
 
     # text_tags = ["飞机", "智能", "文科", "官八股","文艺辞藻","术语堆叠"] # 这个是前面一半。
     text_tags = ["飞机", "观军", "于北辰1","于北辰2","Palantir1","Palantir2","军工废话1"]  # 这个是后面一半。
+    
+    # text_tags = ["飞机", "智能", "文科","观军","Palantir2",
+    #              "官八股","文艺辞藻","术语堆叠","于北辰1","于北辰2","Palantir1","军工废话1",] # 这个是画直方图的，所以是高的在一边，低的在一边
+
+    # 专门调试的
+    # text_tags = ["于北辰1","于北辰2"]
 
     if flag == 0:
         # 那就是初始化，加载一段东西然后算reference数据

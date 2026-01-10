@@ -32,7 +32,7 @@ class post_analysis():
         # labels_list = [r'$H_{Bigram}$',r'$H_{Ngram2}$',r'$H_{Char}$',r'$C_{wf}$',r'$C_{TF-IDF}$',r'$D_{KL}$'] 
         labels_list = [r'$H_{Bigram}$',r'$H_{Bigram}$',r'$H_{Unigram}$',r'$C_{wf}$',r'$C_{TF-IDF}$',r'$D_{KL}$'] 
 
-        index_ignore = [0] 
+        index_ignore = [1] 
         
         # 每个Tag画一张，用它的tag命名。
         huatu_tool = huatu(0)
@@ -69,16 +69,25 @@ class post_analysis():
         # 这个是画直方图的。
         huatu_tool = huatu(0)
         values_list = []
+        huatu_tool.title = "huatu_histogram"
         
         # 把值取出来。
         for tag_single in text_tags:
-            values_list.append(process_dict[tag_single]["jieguo"]["get_entropy"])
+            values_list.append(process_dict[tag_single]["jieguo"]["entropy_score"])
 
         for i in range(len(text_tags)):
             text_tags[i] = self.demo.tag_to_English(text_tags[i])
         values_list = huatu_tool.norm_values(values_list)
+        values_list_new = [] 
+        for value_single in values_list:
+            values_list_new.append(float(value_single))
+
         
-        huatu_tool.huatu_radar(values_list,text_tags,tags=text_tags)   # 这个是画个全的
+        huatu_tool.huatu_histogram(values_list_new,text_tags)   # 这个是画个全的
+    
+    def huatu_histogram_fact(self,text_tags:list,process_dict:dict,**kargs):
+        # 这个是事实核查部分的直方图，需要搞成线在中间、指定上下坐标系的
+        
 
     def del_certain_data(self,values_list,text_tags,index_ignore=[]):
         # 专门来一个"删除特定维度数"的，明确一下，删每个candidate text里面的数据的维度，和删candidate text的个数，是显著不一样的。
