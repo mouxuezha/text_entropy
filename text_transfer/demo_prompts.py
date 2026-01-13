@@ -32,7 +32,14 @@ class demo_prompt():
         
         return renhua_prompt
     
-    def get_text(self,model="飞机"):
+    def get_text(self,model_input ="飞机"):
+        # 这里加一段，用来给定重复的。逻辑是，合法tag里面包含的，如果在输入里面，就认为它是。
+        for tag_single in self.tags_list:
+            if tag_single in model_input:
+                model = tag_single
+                break
+            # 这个model就别做容错了，别到时候再把自己容错容进去。
+
         if model == "官八股" or model == "文艺辞藻" or model == "术语堆叠":
             return self.get_feihua(model)
         elif model == "飞机" or model == "智能" or model == "文科":
@@ -104,11 +111,18 @@ class demo_prompt():
             "彩云": "Text N",
             "参考": "Reference"
         }
-    def tag_to_English(self, tag):
+        self.tags_list = list(self.tags_map.keys())
+    def tag_to_English(self, tag_input:str):
+        for tag_single in self.tags_list:
+            if tag_single in tag_input:
+                tag = tag_single
+                break
+
         if tag in self.tags_map:
             jieguo = self.tags_map[tag]
         else:
             jieguo = "Undefined"
+        jieguo = tag_input.replace(tag, jieguo)
         return jieguo
 
 if __name__ == '__main__':

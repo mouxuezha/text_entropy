@@ -7,6 +7,7 @@ from post_process.huatu import huatu
 from text_transfer.demo_prompts import *
 
 import copy
+import numpy as np
 
 class post_analysis():
     def __init__(self):
@@ -26,6 +27,32 @@ class post_analysis():
             print("测例为“"+text_tag_single+"”, 熵值综合打分为"+str(round(entropy_score,3))+",   事实综合打分为"+str(round(fact_score_jieguo,3)))
         pass
     
+    def show_jieguo_repeat_cmd(self, text_tags, process_dict,repeat_times=5):
+        # 对每个，分别算一下多次重复的结果的标注差、方差那些。
+        for text_tag_single in text_tags:
+            new_tags = [] 
+            for i in range(repeat_times):
+                new_tags.append(text_tag_single+"_"+str(i))
+            
+            # 然后把结果取出来：
+            score_list = [] 
+            for new_tag in new_tags:
+                score_list.append(process_dict[new_tag]["fact_score_jieguo"])
+            
+            # 然后算一下方差标准差
+            score_list = copy.deepcopy(score_list)
+            score_list.sort()
+            arr = np.array(score_list)
+
+            var_total = np.var(arr)
+            std_total = np.std(arr)     
+            ave_total = np.mean(arr)
+
+            print("测例为“"+text_tag_single+"”, 重复"+str(repeat_times)+"次，方差为"+str(round(var_total,3))+",   标准差为"+str(round(std_total,3))+", 平均值为"+str(round(ave_total,3))+",   最小值为"+str(score_list[0])+",   最大值为"+str(score_list[-1]))
+
+            return var_total,std_total,ave_total,score_list[0],score_list[-1]
+
+
     def huatu_radar(self,text_tags:list,process_dict:dict,**kargs):
         # 这个是画雷达图
 
@@ -74,6 +101,9 @@ class post_analysis():
         # 把值取出来。
         for tag_single in text_tags:
             values_list.append(process_dict[tag_single]["jieguo"]["entropy_score"])
+        if "values_list" in kargs:
+            # 如果有输入的，就覆盖进去。这个用于服务于拿平均值画
+            values_list = kargs["values_list"]
 
         for i in range(len(text_tags)):
             text_tags[i] = self.demo.tag_to_English(text_tags[i])
@@ -87,7 +117,48 @@ class post_analysis():
     
     def huatu_histogram_fact(self,text_tags:list,process_dict:dict,**kargs):
         # 这个是事实核查部分的直方图，需要搞成线在中间、指定上下坐标系的
+        huatu_tool = huatu(0)
+        values_list = []
+        huatu_tool.title = "huatu_histogram_fact"
+        if "title" in kargs:
+            huatu_tool.title = kargs["title"]
+        # 先把值取出来。
+        # 把值取出来。
+        for tag_single in text_tags:
+            values_list.append(process_dict[tag_single]["jieguo"]["fact_score_jieguo"])
         
+        for i in range(len(text_tags)):
+            text_tags[i] = self.demo.tag_to_English(text_tags[i])
+        # values_list = huatu_tool.norm_values(values_list) # 事实核查这这部分不归一化，直接来
+        values_list_new = []   
+        for value_single in values_list:
+            values_list_new.append(float(value_single))
+        
+        if "values_list" in kargs:
+            # 如果有输入的，就覆盖进去。这个用于服务于拿平均值画
+            values_list_new = kargs["values_list"]
+
+        huatu_tool.huatu_histogram(values_list_new,text_tags,histogram_color = "#39c5bb",ylim=[-2,2])   # 这个是画个全的
+
+    def huatu_histogram_fact_repeat(self,text_tags:list,process_dict:dict,repeat_times = 5):
+        # 就是生成一个新的tags，然后画。或者是用平均值来画，总之看呗。
+        
+        ave_list = [] 
+
+        for text_tag_single in text_tags:
+            new_tags = []
+            for i in range(repeat_times):
+                new_tags.append(text_tag_single+"_"+str(i))
+
+            # 然后画图
+            self.huatu_histogram_fact(new_tags,process_dict,title = text_tag_single)
+            
+            var_total,std_total,ave_total,min_value,max_value = self.show_jieguo_repeat_cmd([text_tag_single],process_dict,repeat_times=repeat_times)
+            ave_list.append(ave_total)
+
+        # 然后画平均值
+        self.huatu_histogram_fact(text_tags,process_dict,values_list=ave_list,title = "ave_all")
+            
 
     def del_certain_data(self,values_list,text_tags,index_ignore=[]):
         # 专门来一个"删除特定维度数"的，明确一下，删每个candidate text里面的数据的维度，和删candidate text的个数，是显著不一样的。
@@ -126,3 +197,4 @@ class post_analysis():
         print("del_certain_data2: index_ignore is"+str(index_ignore))
 
         return values_list_new,labels_list       
+

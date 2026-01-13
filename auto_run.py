@@ -40,6 +40,16 @@ class auto_run():
         self.config_dict["n_concepts"] = 5
         pass 
 
+    def set_n_config(self,**kargs):
+        # 这个专门来一个重新设定n的机制,别直接改类的成员变量。搞专业点。
+        if "n_propositions" in kargs:
+            self.config_dict["n_propositions"] = kargs["n_propositions"]
+        if "n_concepts" in kargs:
+            self.config_dict["n_concepts"] = kargs["n_concepts"]
+        if "n_Ngram" in kargs:
+            self.config_dict["n_Ngram"] = kargs["n_Ngram"]
+
+
     def reset_process_dict(self,target_name_list=["参考"],model="normal"):
         # 把要处理的名字都弄进来。记载各个部分都处理完没有
         for target_name_single in target_name_list:
@@ -65,11 +75,15 @@ class auto_run():
         # 这里来一个统一存结果的算了，断点续算能续上一点儿是一点儿。
     
     @timer_decorator
-    def set_reference(self):
+    def set_reference(self,model = "SSBooks"):
         # 这个是设置分数的参考的。
         
         # 上来还是得先把参考数据加载进来
-        self.entropy_calculate.load_SSBooks(20)
+        if model == "SSBooks":
+            self.entropy_calculate.load_SSBooks(20)
+        elif model == "THUCNnews":
+            self.entropy_calculate.load_THUCNnews_random(1145)
+
         self.reset_process_dict() # 默认的，重置为参考模式
 
         N_ave = 5 # 重新计算这么多次，取得平均值。
@@ -214,7 +228,11 @@ class auto_run():
         # 要计算哪些，列表直接在这里改是不可取的，因为要兼顾独立的set reference
         
         try:
-            self.load_jieguo()
+            if len(self.process_dict)==0:
+                # 没有的话就加载，有的话就说明是别处加载过了。
+                self.load_jieguo()
+            else:
+                print("auto_run: run之前已经加载了结果或处理了process_dict")
         except:
             print("auto_run: 没有加载结果，如果这不是第一把，那就有问题了。")
             pass 
@@ -251,6 +269,8 @@ class auto_run():
             check_jieguo1,check_jieguo2 = self.run_fact_single(text_tag)
             fact_jieguo = self.fact_score.get_score_fact(check_jieguo1+check_jieguo2)
             
+            print(text_tag+" fact_jieguo="+str(fact_jieguo))
+
             # 然后记录结果
             self.process_dict[text_tag]["fact_score_jieguo"] = fact_jieguo # 历史遗留，这个是写多了。
             self.process_dict[text_tag]["jieguo"]["fact_score_jieguo"] = fact_jieguo
@@ -260,6 +280,47 @@ class auto_run():
         for text_tag in text_tags:
             self.check_all_done(text_tag)
     
+    def run_repeat(self, text_tags,repeat_times=5):
+        for tag_singe in text_tags:
+            # 然后生成一个新的tag_list.
+            new_tags = [] 
+            for i in range(repeat_times):
+                new_tags.append(tag_singe+"_"+str(i))
+            
+            # 如果需要的话，重新来一下
+            # shishi.reset_fact_check(text_tags)
+            
+            # 然后开始，狠狠计算。
+            self.run(new_tags)
+
+
+    def reset_fact_check(self,text_tags):
+        try:
+            self.load_jieguo()
+        except:
+            print("auto_run: 没有加载结果，如果这不是第一把，那就有问题了。")
+            pass
+
+        # 重置这部分的事实核查标志位。
+        for key_single in text_tags:
+            self.process_dict[key_single]["get_propositions"] = False
+            self.process_dict[key_single]["get_concepts"] = False
+            self.process_dict[key_single]["check_propositions"] = False
+            self.process_dict[key_single]["check_concepts"] = False
+            print("finish reset_fact_check "+key_single)
+    
+    def reset_entropy(self,text_tags):
+        # 这个是重置统计学方法部分的，用于计算“换个数据库”之后的情况。
+        try:
+            self.load_jieguo()
+        except:
+            print("auto_run: 没有加载结果，如果这不是第一把，那就有问题了。")
+            pass        
+        # 重置这部分的统计方法标志位
+        for key_single in text_tags:
+            self.process_dict[key_single]["entropy_calculate"] = False
+            print("finish reset_entropy "+key_single)
+
     def save_jieguo(self):
         # 多存，好好存
         with open(self.process_location, "w") as f:
@@ -277,7 +338,7 @@ class auto_run():
             self.process_dict = json.load(f)
         print("auto_run: 结果已加载...")
 
-    def run_post(self,text_tags):
+    def run_post(self,text_tags,repeat_times=5):
         # 画图啥的就在这里面调用了，还有数据分析的。
 
         self.load_jieguo() # 这个必须成功load结果，不然就小丑了，所以不加异常处理
@@ -285,45 +346,62 @@ class auto_run():
         self.post_analysis = post_analysis() # 突出一个解耦，
 
         self.post_analysis.show_jieguo_cmd(text_tags,self.process_dict)
-        
+        # 再来一个可视化重复试验结果的。
+        self.post_analysis.show_jieguo_repeat_cmd(text_tags,self.process_dict,repeat_times=repeat_times)
+
         # 这个是要了参考的
         # values_reference = self.entropy_score.get_reference_list() # 从它应该在的地方，把reference取出来
         # self.post_analysis.huatu_radar(text_tags,self.process_dict,values_reference=values_reference)
         
         # 这个是不要参考的
-        self.post_analysis.huatu_radar(text_tags,self.process_dict)
+        # self.post_analysis.huatu_radar(text_tags,self.process_dict)
 
         # 来个画直方图的。这个是统计分数的直方图
-        self.post_analysis.huatu_histogram(text_tags,self.process_dict)
+        # self.post_analysis.huatu_histogram(text_tags,self.process_dict)
 
         # 这个是画一个事实核查部分的直方图
-        self.post_analysis.huatu_histogram_fact(text_tags,self.process_dict)
+        # self.post_analysis.huatu_histogram_fact(text_tags,self.process_dict)
+
+        # 来个画重复测试部分的直方图的。
+        self.post_analysis.huatu_histogram_fact_repeat(text_tags,self.process_dict,repeat_times=repeat_times)
+
+
 
         pass
 
 
 if __name__ == "__main__":
     # 这个就是拟用于主要做实验的了，优化性能和断点续算，期望实现暴毙了之后点一下还能照着之前的继续算。
-    flag = 2
+    flag = 0
     shishi = auto_run()
     # text_tags = ["观军","彩云","于北辰1","于北辰2","Palantir1","Palantir2","军工废话1","官八股","文艺辞藻","术语堆叠","飞机" ,"智能","文科"]  # 这个是完全体测例，但是调试阶段不需要那么完全。
     # text_tags = ["观军","于北辰1","军工废话1","术语堆叠","飞机" ,"智能","文科"]# 这个是减少了一部分的。
 
     # text_tags = ["飞机", "智能", "文科", "官八股","文艺辞藻","术语堆叠"] # 这个是前面一半。
-    text_tags = ["飞机", "观军", "于北辰1","于北辰2","Palantir1","Palantir2","军工废话1"]  # 这个是后面一半。
+    # text_tags = ["飞机", "观军", "于北辰1","于北辰2","Palantir1","Palantir2","军工废话1"]  # 这个是后面一半。
     
-    # text_tags = ["飞机", "智能", "文科","观军","Palantir2",
-    #              "官八股","文艺辞藻","术语堆叠","于北辰1","于北辰2","Palantir1","军工废话1",] # 这个是画直方图的，所以是高的在一边，低的在一边
+    text_tags = ["飞机", "智能", "文科","观军","Palantir2",
+                 "官八股","文艺辞藻","术语堆叠","于北辰1","于北辰2","Palantir1","军工废话1",] # 这个是画直方图的，所以是高的在一边，低的在一边
 
     # 专门调试的
     # text_tags = ["于北辰1","于北辰2"]
+    # text_tags = ["官八股1", "官八股2","官八股3","官八股4","官八股5"]
+    # text_tags = ["官八股"]
+    # text_tags = ["飞机","官八股","军工废话1"] 
 
     if flag == 0:
         # 那就是初始化，加载一段东西然后算reference数据
-        shishi.set_reference()
+        shishi.set_reference(model="THUCNnews")
     elif flag == 1:
         # 那就是直接跑
+        # shishi.set_n_config(n_propositions=5,n_concepts=5)
+        # shishi.reset_fact_check(text_tags) # 这个只有第一波开一次，后面续算的时候别开，不然全reset完了。
+        shishi.reset_entropy(text_tags) # 这个也是，理论上只应该第一波开一次
         shishi.run(text_tags)
     elif flag == 2:
         # 这个是完事了后处理数据分析。
         shishi.run_post(text_tags)
+    elif flag == 3:
+        # 这个是重复测试的，每个tag重复多次。
+        shishi.set_n_config(n_propositions=5,n_concepts=5)
+        shishi.run_repeat(text_tags,repeat_times=5)
