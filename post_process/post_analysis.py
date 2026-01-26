@@ -21,9 +21,10 @@ class post_analysis():
             process_dict_single = process_dict[text_tag_single]
             entropy_score = process_dict_single["jieguo"]["entropy_score"]
             try:
-                fact_score_jieguo = process_dict_single["jieguo"]["fact_score_jieguo"]
-            except:
                 fact_score_jieguo = process_dict_single["fact_score_jieguo"]
+            except:
+                fact_score_jieguo = 0
+
             print("测例为“"+text_tag_single+"”, 熵值综合打分为"+str(round(entropy_score,3))+",   事实综合打分为"+str(round(fact_score_jieguo,3)))
         pass
     
@@ -50,8 +51,14 @@ class post_analysis():
 
             print("测例为“"+text_tag_single+"”, 重复"+str(repeat_times)+"次，方差为"+str(round(var_total,3))+",   标准差为"+str(round(std_total,3))+", 平均值为"+str(round(ave_total,3))+",   最小值为"+str(score_list[0])+",   最大值为"+str(score_list[-1]))
 
-            return var_total,std_total,ave_total,score_list[0],score_list[-1]
-
+        return var_total,std_total,ave_total,score_list[0],score_list[-1]
+    
+    def load_entropy_score(self, text_tags, process_dict):
+        # 这个是提取熵值综合打分
+        values_list = []
+        for tag_single in text_tags:
+            values_list.append(process_dict[tag_single]["jieguo"]["entropy_score"])
+        return values_list
 
     def huatu_radar(self,text_tags:list,process_dict:dict,**kargs):
         # 这个是画雷达图
@@ -115,7 +122,30 @@ class post_analysis():
         
         huatu_tool.huatu_histogram(values_list_new,text_tags)   # 这个是画个全的
     
-    def huatu_histogram_fact(self,text_tags:list,process_dict:dict,**kargs):
+    def huatu_histogram_mul(self,text_tags:list,value_list_list :list,series_labels:list, **kargs ):
+        
+        huatu_tool = huatu(0)
+        values_list = []
+        huatu_tool.title = "huatu_histogram_mul"
+
+        for i in range(len(text_tags)):
+            text_tags[i] = self.demo.tag_to_English(text_tags[i])
+        
+        # 先全部归一化一遍。
+        value_list_list_new = [] 
+        for values_list_single in value_list_list:
+            values_list = huatu_tool.norm_values(values_list_single)
+            values_list_new = [] 
+            for value_single in values_list:
+                values_list_new.append(float(value_single))
+            
+            value_list_list_new.append(values_list_new)
+
+        # 然后来画图，狠狠地画图。
+        huatu_tool.huatu_histogram_mul(value_list_list_new,text_tags,series_labels)   # 这个是画个全的
+
+
+    def huatu_histogram_fact(self,text_tags_input :list,process_dict:dict,**kargs):
         # 这个是事实核查部分的直方图，需要搞成线在中间、指定上下坐标系的
         huatu_tool = huatu(0)
         values_list = []
@@ -123,6 +153,7 @@ class post_analysis():
         if "title" in kargs:
             huatu_tool.title = kargs["title"]
         # 先把值取出来。
+        text_tags = copy.deepcopy(text_tags_input)
         # 把值取出来。
         for tag_single in text_tags:
             values_list.append(process_dict[tag_single]["jieguo"]["fact_score_jieguo"])
@@ -137,14 +168,22 @@ class post_analysis():
         if "values_list" in kargs:
             # 如果有输入的，就覆盖进去。这个用于服务于拿平均值画
             values_list_new = kargs["values_list"]
+        if "ylim" in kargs:
+            ylim = kargs["ylim"]
+        else:
+            ylim=[-2,2]
+        if "histogram_color" in kargs:
+            histogram_color = kargs["histogram_color"]
+        else:
+            histogram_color = "#39c5bb"
 
-        huatu_tool.huatu_histogram(values_list_new,text_tags,histogram_color = "#39c5bb",ylim=[-2,2])   # 这个是画个全的
+        huatu_tool.huatu_histogram(values_list_new,text_tags,histogram_color =histogram_color,ylim=ylim)   # 这个是画个全的
 
     def huatu_histogram_fact_repeat(self,text_tags:list,process_dict:dict,repeat_times = 5):
         # 就是生成一个新的tags，然后画。或者是用平均值来画，总之看呗。
         
         ave_list = [] 
-
+        var_list = [] 
         for text_tag_single in text_tags:
             new_tags = []
             for i in range(repeat_times):
@@ -155,9 +194,11 @@ class post_analysis():
             
             var_total,std_total,ave_total,min_value,max_value = self.show_jieguo_repeat_cmd([text_tag_single],process_dict,repeat_times=repeat_times)
             ave_list.append(ave_total)
+            var_list.append(var_total)
 
         # 然后画平均值
-        self.huatu_histogram_fact(text_tags,process_dict,values_list=ave_list,title = "ave_all")
+        self.huatu_histogram_fact(text_tags,process_dict,values_list=ave_list,title = "ave_all",ylim=[-2,2])
+        self.huatu_histogram_fact(text_tags,process_dict,values_list=var_list,title = "var_all",ylim=[0,0.2],histogram_color="#800080")
             
 
     def del_certain_data(self,values_list,text_tags,index_ignore=[]):

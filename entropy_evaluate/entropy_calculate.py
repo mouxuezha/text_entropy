@@ -253,6 +253,12 @@ class entropy_calculate:
 
             print("load_THUCNnews_random: loading..."+str(i)+"/"+str(num))
         
+        # 来个计数的，看看数据集多大
+        len_all = 0 
+        for text_single in text_list:
+            len_all += len(text_single)
+        print("load_THUCNnews_random: len_all="+str(len_all))
+        
         self.text_list = text_list
 
         return text_list
@@ -281,6 +287,16 @@ class entropy_calculate:
         # text_reference = "当朝大学士，统共有五位"
         # 直接从示例里面拿一个好了。
         text_reference = self.text_list[0]
+
+        # 这个应该更暴力一点，从硬盘里读一个固定的，不然太捞了，相当于reference不一样了。
+        # 用SSBooks数据集的话，上下两个是等价的。
+        location = 'D:/data/SSBooks'
+        # book_single = '21世纪美军作战研究.md'
+        book_single = '航天器轨道动力学与控制（上）.md'
+        text_single = self.load_text(os.path.join(location,book_single))
+        
+        # 截取一段长度差不多的吧，不然不是拉了。
+        text_reference = text_single[10:100010]
         return text_reference
     
     def list_to_one(self,text_list):

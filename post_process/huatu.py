@@ -1053,7 +1053,71 @@ class huatu():
                 print('MXairfoil: wenjianjia already there.')
             wenjianming_tu = wenjianjia + '/' + self.title + '.png'
             self.fig.savefig(wenjianming_tu,dpi=1200)     
+   
+    def huatu_histogram_mul(self,value_list=[],text_tags=[],series_labels_input=[], **kargs):
 
+
+        # 假设你有N组数据，例如三组
+        value_list1 = np.random.normal(0, 1, 3)
+        value_list2 = np.random.normal(0, 1, 3)
+        value_list3 = np.random.normal(0, 1, 3)
+        all_value_lists = [value_list1, value_list2, value_list3] # 你的所有数据序列列表
+        series_labels = ['Series 1', 'Series 2', 'Series 3'] # 每组数据的图例标签
+        colors = ['skyblue', 'lightcoral', 'lightgreen'] # 每组数据的颜色
+
+        all_value_lists = value_list
+        series_labels = text_tags
+        colors = self.yanse
+
+
+        # 计算绘图参数
+        n_groups = len(all_value_lists)  # 数据组数
+        total_width = 0.8  # 所有组柱子占用的总宽度
+        width = total_width / n_groups   # 自动计算每组柱子的宽度
+
+        # 创建图表
+        kuan = 12  / 2.54
+        gao = 10 /2.54
+        fig, ax = plt.subplots(figsize=(kuan, gao))
+        plt.rcParams['font.family'] = 'Times New Roman'
+        font_style_axis = {'family': 'Times New Roman', 'size': 10, 'weight': 'normal',"rotation":30,"ha":'right'}
+
+        x = np.arange(len(series_labels))
+
+        # 循环绘制每一组数据
+        for i in range(n_groups):
+            # 计算当前组柱子的X轴位置：使其在总宽度范围内居中排列
+            offset = (i - (n_groups - 1) / 2) * width
+            ax.bar(x + offset, all_value_lists[i], width, 
+                label=series_labels_input[i], color=colors[i], edgecolor='black')
+
+        # 设置标签、标题和图例
+        ax.set_xticks(x)
+        ax.set_xticklabels(series_labels,fontdict=font_style_axis) 
+        ax.set_ylabel('Statistical score',fontsize=font_style_axis["size"],fontfamily=font_style_axis["family"])
+        ax.tick_params(axis='y', labelsize=font_style_axis["size"],labelfontfamily=font_style_axis["family"])
+
+        ax.legend()
+        # 输入里如果有y轴范围就搞一个
+        if "ylim" in kargs:
+            ylim = kargs["ylim"]
+            ax.set_ylim(ylim[0],ylim[1])
+            
+        plt.tight_layout()
+        flag_show = False 
+        if flag_show:
+            plt.show()
+        else:
+            # 存图
+            # wenjianjia = self.location + '/' + self.title
+            wenjianjia = self.location + '/huatu'
+            self.fig = fig 
+            try:
+                os.mkdir(wenjianjia)
+            except:
+                print('MXairfoil: wenjianjia already there.')
+            wenjianming_tu = wenjianjia + '/' + self.title + '.png'
+            self.fig.savefig(wenjianming_tu,dpi=1200)    
 
     def norm_values(self,values_list):
         # 输进来的values，不管多少，都给它映射到1到10之间。
@@ -1224,11 +1288,13 @@ class Pjudge():
 
 if __name__ == '__main__':
     tu = huatu(0)
-    flag = 1
+    flag = 2
     if flag == 0:
         tu.huatu_radar()
     elif flag ==1:
         tu.huatu_histogram()
+    elif flag ==2:
+        tu.huatu_histogram_mul()
     
     # try to get some universality. set the real_location according to diannao.
     # if os.environ['COMPUTERNAME'] == 'DESKTOP-GMBDOUR' :
@@ -1240,269 +1306,4 @@ if __name__ == '__main__':
     #     real_location2 = 'C:/Users/106/Desktop/DDPGshishi/agents/agent0_2dim'
     #     real_location4 = 'C:/Users/106/Desktop/DDPGshishi/agents/agent0_4dim'
     
-    # flag = 42
-    # # 3 for demo function 
-    # # 4x for converge history, 1 for 2d huatu, , 5x for 3D huatu,5x for new.
-    # #  2x for purely getting lujing and Pjudge, 6x for surrogate model. 
-    # # 9x for new fig of old results, solid solidified, 8 for dynamic constraints. 
-    # # 10x for draw contour. 
-    
-    # if flag ==0:
-    #     tu.load_data('C:/Users/y/Desktop/DDPGshishi/agents/agent0_2dim','Reward-Episode relation')
-    #     tu.huatu2D('episode','average reward','Reward-Episode relation')
-    #     tu.load_data('C:/Users/y/Desktop/DDPGshishi/agents/agent0_2dim','Optimization-Episode relation')
-    #     tu.huatu2D('episode','Optimization reward','Optimization-Episode relation')
-    # elif flag ==1 :
-    #     # huatu for agent 2d.
-    #     tu.set_location(real_location2)
-    #     # tu.visual_2D(1,0) 
-    #     # tu.visual_2D(2,0) # this is for kong de
-    #     for i in range(10):
-    #         tu.visual_2D(4,i)     
-    # elif flag == 2:
-    #     weizhi = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\静态限制的\四维带限制的\2021年9月7日一系列改进之后至少能收敛到一点了\agent0_4dim0.234956357247'
-    #     tu.set_location(weizhi)
-    #     tu.compare_performance()
-    # elif flag == 21:
-    #     # this is for Pjudge.
-    #     # weizhi = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\CDA的\静态限制的\二维的\2021年8月10日姑且算是没作弊对了的\agent0_2dim'
-    #     # weizhi = r'E:\常用-现役\主线的总备份\2021年12月10日开始三维之前的备份\GAPython\results\有说法的结果\GAresults2021-08-15二维无约束求策略100代带比较的'
-    #     weizhi = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\CDA的\静态限制的\二维的\2021年8月10日带限制的好像也一波推了？可能\agent0_2dim'
-    #     tu.set_location(weizhi)
-    #     tu.debug_Pjudge()
-    # elif flag == 3:
-    #     weizhi = r'C:\Users\y\Desktop\DDPGshishi\agents\jieguo_DDPG_master6'
-    #     tu.set_location(weizhi)
-    #     tu.visual_2D(2,0,flag_background=3,labels = [r'$x_1$',r'$x_2$'])
-
-    #     tu.load_data_universal([weizhi+'/episode0.pkl',weizhi+'/episode1.pkl'],[weizhi+'/reward0.pkl',weizhi+'/reward1.pkl'])
-    #     # huatu2D_mul2(self,x_name,y_name,title,*names):
-    #     tu.huatu2D_mul2('Episode','Average Reward','Converge History','Agent0','Agent1',single_ax=True)
-    # elif flag == 4:
-    #     # this is to merge more than one lines.
-    #     # weizhi = 'C:/Users/y/Desktop/DDPGshishi/agents/agent0_2dim'
-    #     # weizhi = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\静态限制的\二维的\2021年8月11日二维带限制的作弊倒是能到边上\agent0_2dim'
-    #     weizhi =r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\静态限制的\二维的\2021年9月7日改了相应维度之后不带限制的\agent0_2dim0.0031137096088899694'
-    #     location1 = weizhi+'/Optimization-Episode relation'
-    #     location2 = weizhi+'/Reward-Episode relation'
-    #     tu.set_location(weizhi)
-    #     tu.load_data_mul(location1,location2)
-    #     tu.huatu2D_mul2('Episode','average reward','Converge History','Detected Optimal Reward ','Average Reward')
-
-    #     tu.save_all()
-    # elif flag == 5:
-    #     # # this is for 3D plot 
-    #     # weizhi = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\静态限制的\四维不带限制的\2021年8月16日本地算的四维不带限制的更对一点的\agent0_4dim'
-    #     weizhi = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\静态限制的\未处理的四维带限制的结果\agent0_4dim0.234956357247'
-        
-    #     tu.set_location(weizhi)
-    #     tu.visual_3D_mul(3,label=['From Original Point','From Random Point 1','From Random Point 2'],data_ids=[1,3,5])
-    #     tu.plot_performance(data_location = [weizhi,weizhi,weizhi],label=['From Original Point','From Random Point 1','From Random Point 2'],data_id =[1,3,5])
-
-    #     pass
-    # elif flag == 6:
-    #     # weizhi = 'C:/Users/y/Desktop/KrigingPython/结果类的/2021年8月10日5个点的进一步改了取值范围/backup'
-    #     weizhi = 'C:/Users/y/Desktop/KrigingPython/结果类的/2021年10月4日4个点的NACA65'
-    #     tu.set_location(weizhi)
-    #     tu.plot_surrogate(location =weizhi)
-    # elif flag == 7:
-    #     # this is to test the visual_2D mul, or other things in GA.
-    #     tu.set_location(r'C:\Users\y\Desktop\GAPython\results\有说法的结果\GAresults2021-08-15二维无约束求策略100代带比较的')
-    #     # C:\Users\y\Desktop\GAPython\results\GAresults2021-08-15
-    #     # tu.visual_2D_mul(3,label = ['GA result (100 generation)', 'GA result (20 generation)','RL result (~500 episode)'])
-    #     # tu.visual_3D(0,0)
-
-    #     data_location3 = r'C:\Users\y\Desktop\GAPython\results\有说法的结果\GAresults2021-08-15二维无约束求策略100代带比较的'
-    #     tu.plot_performance(data_location = [data_location3,data_location3,data_location3],label = ['GA result (100 generation)', 'GA result (20 generation)','RL result (~500 episode)'],data_id = np.array([0,1,2]))
-    # elif flag == 8 :
-    #     # this is to huato for dynamic constraints.
-    #     real_location2 = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\CDA的\动态限制的\2021年8月28日完整备份一个版本\agent0_2dim'
-    #     tu.set_location(real_location2)
-    #     data_location1 = real_location2 + '/[ 1.0517 37.1   ]'
-    #     data_location2 = real_location2 + '/[ 1.051 34.2  ]'
-    #     data_location3 = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\CDA的\静态限制的\二维的\2021年8月10日姑且算是没作弊对了的\agent0_2dim'# this is for comparison.
-    #     weizhi = [data_location1,data_location2,data_location3]
-    #     labels = ['Strict Constraints','Mild  Constraints','No     Constraints']
-    #     index = np.array([1,1,1])
-    #     tu.visual_2D_mul2(data_location =weizhi ,label=labels,flag_background=0,data_id = index,isoheight=False)
-    #     tu.visual_2D_mul2(data_location = weizhi,label=labels,flag_background=1,data_id = index,isoheight=True)
-    #     tu.plot_performance(data_location = weizhi,label=labels,data_id = index)
-    # elif flag == 91 :
-    #     # this is for 2D unconstrained result,  solidified.
-    #     data_location3 = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\CDA的\静态限制的\二维的\2021年8月10日姑且算是没作弊对了的\agent0_2dim'
-    #     data_id = np.array([7,9,1])
-    #     label = ['Random Point 1','Random Point 2','Original Point']
-    #     data_location = [data_location3,data_location3,data_location3]
-    #     tu.set_location(data_location3)
-    #     tu.visual_2D_mul2(data_location = data_location,label=label,data_id = data_id,flag_background=0,isoheight=False)
-    #     tu.plot_performance(data_location = data_location,label=label,data_id = data_id)
-    # elif flag == 92 :
-    #     # this is for 2D constrained 
-    #     data_location3 = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\CDA的\静态限制的\二维的\2021年8月10日带限制的好像也一波推了？可能\agent0_2dim'
-    #     data_id = np.array([3,1])
-    #     label = ['Random Point','Original Point']
-    #     data_location = [data_location3,data_location3]
-    #     tu.set_location(data_location3)
-    #     tu.visual_2D_mul2(data_location = data_location,label=label,data_id = data_id,flag_background=0,isoheight=False)
-    #     tu.visual_2D_mul2(data_location = data_location,label=label,data_id = data_id,flag_background=1,isoheight=True) # for pi
-    #     tu.visual_2D_mul2(data_location = data_location,label=label,data_id = data_id,flag_background=2,isoheight=True) # for Delta beta
-    #     tu.plot_performance(data_location = data_location,label=label,data_id = data_id)       
-    # elif flag == 93 :
-    #     # this is for 2D compare with GA
-    #     data_location3 = r'E:\常用-现役\主线的总备份\2021年12月10日开始三维之前的备份\GAPython\results\有说法的结果\GAresults2021-08-15二维无约束求策略100代带比较的'
-    #     label = ['GA result (100 generation)', 'GA result (20  generation)','RL  result (~500  episode)']
-    #     data_id = np.array([0,1,2])
-    #     data_location = [data_location3,data_location3,data_location3]
-    #     tu.set_location(data_location3)
-    #     tu.visual_2D_mul2(data_location = data_location,label=label,data_id = data_id,flag_background=0,isoheight=False)
-    #     tu.plot_performance(data_location = data_location,label=label,data_id = data_id)
-    # elif flag == 94 :
-    #     # this is for NACA65 
-    #     data_location_NACA652D = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\NACA65的\二维无约束\第一个姑且能看得过去的2021年10月5日\agent0_2dim'
-    #     data_id = np.array([6,4,1])
-    #     label = ['Random Point 1','Random Point 2','Original Point']
-    #     data_location = [data_location_NACA652D,data_location_NACA652D,data_location_NACA652D]
-    #     tu.set_location(data_location_NACA652D)
-    #     tu.visual_2D_mul2(data_location = data_location,label=label,data_id = data_id,flag_background=0,isoheight=False)
-    #     tu.plot_performance(data_location = data_location,label=label,data_id = data_id)
-    # elif flag == 51 :
-    #     # this is 4D unconstrained jieguo.
-    #     weizhi = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\CDA的\静态限制的\四维不带限制的\2021年8月16日本地算的四维不带限制的更对一点的\agent0_4dim'
-    #     label = ['From Original Point','From Random Point 1','From Random Point 2']
-    #     data_location = [weizhi,weizhi,weizhi]
-    #     data_id = [1,8,5]
-    #     tu.set_location(weizhi)
-    #     tu.visual_3D_mul(3,label=label,data_ids=data_id)
-    #     tu.plot_performance(data_location = data_location,label=label,data_id =data_id)
-    # elif flag == 52:
-    #     # this is 4D constrained jieguo 
-    #     weizhi = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\CDA的\静态限制的\四维带限制的\2021年9月7日一系列改进之后至少能收敛到一点了\agent0_4dim0.234956357247'
-    #     label = ['From Original Point','From Random Point 1','From Random Point 2']
-    #     data_location = [weizhi,weizhi,weizhi]
-    #     data_id = [1,3,5]
-    #     tu.set_location(weizhi)
-    #     tu.visual_3D_mul(3,label=label,data_ids=data_id)
-    #     tu.plot_performance(data_location = data_location,label=label,data_id =data_id)      
-    # elif flag == 53:
-    #     # this is for 4 dim design space GA compare.
-    #     weizhi = r'E:\常用-现役\主线的总备份\2021年12月10日开始三维之前的备份\GAPython\results\有说法的结果\GAresults四维无约束四百代2021-08-17'
-    #     tu.set_location(weizhi)
-    #     label = ['GA result (400 generation)','GA result (100 generation)','RL result (~500 episode)']
-    #     data_id = np.array([0,1,2])
-    #     data_location = [weizhi,weizhi,weizhi]
-    #     tu.visual_3D_mul(3,label=label,data_id=data_id)
-    #     tu.plot_performance(data_location =data_location ,label=label,data_id = data_id)
-    # elif flag == 61:
-    #     # this is for used surrogate model in CDA 
-    #     # weizhi = r'C:\Users\y\Desktop\KrigingPython\结果类的\2021年8月10日5个点的进一步改了取值范围\backup'
-    #     weizhi = r'E:\常用-现役\主线的总备份\2021年12月10日开始三维之前的备份\KrigingPython\结果类的\2021年8月10日5个点的进一步改了取值范围\backup'
-    #     tu.set_location(weizhi)
-    #     tu.plot_surrogate(location =weizhi)
-    # elif flag == 62:
-    #     # this is for used surrogate model in NACA65 case 
-    #     # weizhi = r'C:\Users\y\Desktop\KrigingPython\结果类的\2021年10月4日4个点的NACA65'
-    #     weizhi = r'E:\常用-现役\比四上还更往后了烦的一笔\从桌面整理过来的\KrigingPython\结果类的\2021年10月4日4个点的NACA65'
-    #     tu.set_location(weizhi)
-    #     tu.plot_surrogate(location =weizhi)
-    # elif flag ==41 :
-    #     # this is converge history for 2D unconstrained CDA case.
-    #     weizhi =r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\CDA的\静态限制的\二维的\2021年8月10日姑且算是没作弊对了的\agent0_2dim'
-    #     location1 = weizhi+'/Optimization-Episode relation'
-    #     location2 = weizhi+'/Reward-Episode relation'
-    #     tu.set_location(weizhi)
-    #     tu.load_data_mul(location1,location2)
-    #     tu.huatu2D_mul2('Episode','average reward','Converge History','Detected Optimal Reward ','Average Reward',case='CDA',model='all')
-        
-    #     # then add different grey lines.
-    #     weizhi2 = r'E:\EnglishMulu\agents\二维无约束'
-    #     tu.add_lines_for_history(weizhi2)
-
-    #     tu.load_data_mul(location1,location2)
-    #     tu.huatu2D_mul2('Episode','average reward','Converge History','Detected Optimal Reward ','Average Reward',case='CDA',model='all',redraw=True)
-    #     tu.save_all()
-    # elif flag ==42 :
-    #     # this is converge history for 2D constrained CDA case.
-    #     weizhi =r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\CDA的\静态限制的\二维的\2021年8月11日二维带限制的作弊倒是能到边上\agent0_2dim'
-    #     weizhi = r'E:\EnglishMulu\agents\二维有约束\agent0indedx0'
-    #     location1 = weizhi+'/Optimization-Episode relation'
-    #     location2 = weizhi+'/Reward-Episode relation'
-    #     tu.set_location(weizhi)
-    #     tu.load_data_mul(location1,location2)
-    #     tu.huatu2D_mul2('Episode','average reward','Converge History','Detected Optimal Reward ','Average Reward',case='CDA')
-
-    #     # then add different grey lines.
-    #     weizhi2 = r'E:\EnglishMulu\agents\二维有约束'
-    #     tu.add_lines_for_history(weizhi2)
-
-    #     tu.load_data_mul(location1,location2)
-    #     tu.huatu2D_mul2('Episode','average reward','Converge History','Detected Optimal Reward ','Average Reward',case='CDA',model='all',redraw=True)
-    #     tu.ax2.plot(tu.x[0], tu.y[0]/100.0,label='Detected Optimal Reward ',linestyle='solid',linewidth=1,color='C0')
-
-    #     tu.save_all()
-    # elif flag == 44:
-    #     # this is for 18 dim demo function.
-    #     weizhi =r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\Demo18维的\agent0_18dim'
-    #     location1 = weizhi+'/Optimization-Episode relation'
-    #     location2 = weizhi+'/Reward-Episode relation'
-    #     tu.set_location(weizhi)
-    #     tu.load_data_mul(location1,location2)
-    #     tu.huatu2D_mul2('Episode','average reward','Converge History','Detected Optimal Reward ','Average Reward',case='demo18')
-    #     tu.save_all()
-    # elif flag == 45:
-    #     # this is for demo180 first. Many gray lines.
-    #     data_folder = r'E:\EnglishMulu\agents'
-        
-    #     index = [0,1,2,3,4,5,6,7,8,9]
-    #     tu.huatu_for_history(data_folder,index)
-    # elif flag == 46:
-    #     # huatu by hand.
-    #     weizhi = r'E:\EnglishMulu\agents\二维有约束\agent0indedx'
-    #     for i in range(31):
-    #         weizhi2 = weizhi+str(i)
-    #         tu.set_location(weizhi2)
-    #         tu.recycle_log()
-
-    # elif flag == 10:
-    #     # this is to debug things related to contour huatu.
-    #     data_location3 = r'C:\Users\y\Desktop\EnglishMulu\figure-post\二维无约束10图的CDA\CDA12022-03-10\contour-Ps'
-    #     tu.generate_gif(data_location3,name='shishi')
-    # elif flag == 101 :
-    #     # this is for 2D unconstrained result,  solidified.
-    #     data_location3 = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\CDA的\静态限制的\二维的\2021年8月10日姑且算是没作弊对了的\agent0_2dim'
-    #     data_id = np.array([7,9,1])
-    #     label = ['Random Point 1','Random Point 2','Original Point']
-    #     data_location = [data_location3,data_location3,data_location3]
-    #     tu.set_location(data_location3)
-    #     tu.huatu_contour(data_id = data_id[2],data_location=data_location[2])
-    # elif flag == 102 :
-    #     # this is for 2D constrained result,  solidified.
-    #     data_location3 = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\CDA的\静态限制的\二维的\2021年8月10日带限制的好像也一波推了？可能\agent0_2dim'
-    #     data_id = np.array([3,1])
-    #     label = ['Random Point','Original Point']
-    #     data_location = [data_location3,data_location3]
-    #     tu.set_location(data_location3)
-    #     tu.huatu_contour(data_id = data_id[1],data_location=data_location[1])
-    # elif flag == 103:
-    #     # this is for 4D design space 
-    #     # this is 4D unconstrained jieguo.
-    #     weizhi = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\CDA的\静态限制的\四维不带限制的\2021年8月16日本地算的四维不带限制的更对一点的\agent0_4dim'
-    #     label = ['From Original Point','From Random Point 1','From Random Point 2']
-    #     data_location = [weizhi,weizhi,weizhi]
-    #     data_id = [1,8,5]
-    #     tu.real_dim = 4 
-    #     tu.set_location(weizhi)
-    #     tu.huatu_contour(data_id = data_id[0],data_location=data_location[0]) 
-    # elif flag == 104:
-    #     # this is 4D constrained jieguo 
-    #     tu = huatu(0,real_dim=4)
-    #     weizhi = r'E:\常用-现役\研三下了吧应该是\DDPG配套\结果备份\CDA的\静态限制的\四维带限制的\2021年9月7日一系列改进之后至少能收敛到一点了\agent0_4dim0.234956357247'
-    #     label = ['From Original Point','From Random Point 1','From Random Point 2']
-    #     data_location = [weizhi,weizhi,weizhi]
-    #     data_id = [1,3,5]
-    #     tu.real_dim = 4 
-    #     tu.set_location(weizhi)
-    #     tu.huatu_contour(data_id = data_id[0],data_location=data_location[0]) 
-
-
-    # print('MXairfoil: huatu.')
         

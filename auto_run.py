@@ -75,14 +75,18 @@ class auto_run():
         # 这里来一个统一存结果的算了，断点续算能续上一点儿是一点儿。
     
     @timer_decorator
-    def set_reference(self,model = "SSBooks"):
+    def set_reference(self,model = "SSBooks",**kargs):
         # 这个是设置分数的参考的。
         
         # 上来还是得先把参考数据加载进来
         if model == "SSBooks":
             self.entropy_calculate.load_SSBooks(20)
         elif model == "THUCNnews":
-            self.entropy_calculate.load_THUCNnews_random(1145)
+            if "N_THUCNnews" in kargs:
+                N_THUCNnews = kargs["N_THUCNnews"]
+            else:
+                N_THUCNnews = 2000 
+            self.entropy_calculate.load_THUCNnews_random(N_THUCNnews) 
 
         self.reset_process_dict() # 默认的，重置为参考模式
 
@@ -222,7 +226,7 @@ class auto_run():
         return flag_done
     
     @timer_decorator
-    def run(self,text_tags):
+    def run(self,text_tags,model="SSBooks",**kargs):
         # 这个就是拟用于主要做实验的了，优化性能和断点续算，期望实现暴毙了之后点一下还能照着之前的继续算。
         
         # 要计算哪些，列表直接在这里改是不可取的，因为要兼顾独立的set reference
@@ -244,8 +248,15 @@ class auto_run():
 
         if not(flag_entropys_done): # 显然，这么写的话在这里可以简单地控制是开还是不开
             # 这个就是没算完，那就加载文本。
-            # self.entropy_calculate.load_THUCNnews_random(1145) 
-            self.entropy_calculate.load_SSBooks(20)  # 用这个的话，加载文本很快，倒是就没什么特别的所谓了。
+            if model=="SSBooks":
+                self.entropy_calculate.load_SSBooks(20) 
+            elif model=="THUCNnews":
+                if "N_THUCNnews" in kargs:
+                    N_THUCNnews = kargs["N_THUCNnews"]
+                else:
+                    N_THUCNnews = 2000 
+                self.entropy_calculate.load_THUCNnews_random(N_THUCNnews) 
+            # self.entropy_calculate.load_SSBooks(20)  # 用这个的话，加载文本很快，倒是就没什么特别的所谓了。
         
             # 然后算熵。
             for text_tag in text_tags:
@@ -288,7 +299,7 @@ class auto_run():
                 new_tags.append(tag_singe+"_"+str(i))
             
             # 如果需要的话，重新来一下
-            # shishi.reset_fact_check(text_tags)
+            shishi.reset_fact_check(new_tags)
             
             # 然后开始，狠狠计算。
             self.run(new_tags)
@@ -347,7 +358,11 @@ class auto_run():
 
         self.post_analysis.show_jieguo_cmd(text_tags,self.process_dict)
         # 再来一个可视化重复试验结果的。
-        self.post_analysis.show_jieguo_repeat_cmd(text_tags,self.process_dict,repeat_times=repeat_times)
+        try:
+            self.post_analysis.show_jieguo_repeat_cmd(text_tags,self.process_dict,repeat_times=repeat_times)
+        except:
+            print("auto_run: 没有重复试验结果，所以不输出重复取平均之类的东西了。")
+            pass
 
         # 这个是要了参考的
         # values_reference = self.entropy_score.get_reference_list() # 从它应该在的地方，把reference取出来
@@ -364,15 +379,36 @@ class auto_run():
 
         # 来个画重复测试部分的直方图的。
         self.post_analysis.huatu_histogram_fact_repeat(text_tags,self.process_dict,repeat_times=repeat_times)
-
-
+        
+        # 这个是画统计部分换了参数之后的直方图。
+        # self.run_post_histogram_mul(text_tags)
 
         pass
+
+    def run_post_histogram_mul(self,text_tags):
+        # 这个是画多组数据的并列的直方图的。这个得从读取数据开始弄了。
+        location_list = [] 
+        location_list.append(r"D:\EnglishMulu\text_entropy\auto_test\一些有意义的结果\2026年1月边写边画\用了THUCNnews\2000个")
+        location_list.append(r"D:\EnglishMulu\text_entropy\auto_test\一些有意义的结果\2026年1月边写边画\用了THUCNnews\3000个")
+        location_list.append(r"D:\EnglishMulu\text_entropy\auto_test\一些有意义的结果\2026年1月边写边画\用了THUCNnews\4000个")
+        location_list.append(r"D:\EnglishMulu\text_entropy\auto_test\一些有意义的结果\2026年1月边写边画\用了THUCNnews\5000个")
+
+        series_labels = ["2000","3000","4000","5000"] # 这个是画图用的标签
+
+        value_list_list = [] 
+        # 分次load结果
+        for location_single in location_list:
+            self.load_jieguo(location_single+r"\process_dict.json")
+            value_list = self.post_analysis.load_entropy_score(text_tags,self.process_dict)
+            value_list_list.append(value_list)
+
+        # 画图，狠狠地画图。
+        self.post_analysis.huatu_histogram_mul(text_tags,value_list_list,series_labels)
 
 
 if __name__ == "__main__":
     # 这个就是拟用于主要做实验的了，优化性能和断点续算，期望实现暴毙了之后点一下还能照着之前的继续算。
-    flag = 0
+    flag = 2
     shishi = auto_run()
     # text_tags = ["观军","彩云","于北辰1","于北辰2","Palantir1","Palantir2","军工废话1","官八股","文艺辞藻","术语堆叠","飞机" ,"智能","文科"]  # 这个是完全体测例，但是调试阶段不需要那么完全。
     # text_tags = ["观军","于北辰1","军工废话1","术语堆叠","飞机" ,"智能","文科"]# 这个是减少了一部分的。
@@ -386,18 +422,22 @@ if __name__ == "__main__":
     # 专门调试的
     # text_tags = ["于北辰1","于北辰2"]
     # text_tags = ["官八股1", "官八股2","官八股3","官八股4","官八股5"]
-    # text_tags = ["官八股"]
-    # text_tags = ["飞机","官八股","军工废话1"] 
+    # text_tags = ["官八股","军工废话1",]
+    # text_tags = ["Palantir2"] 
 
     if flag == 0:
         # 那就是初始化，加载一段东西然后算reference数据
-        shishi.set_reference(model="THUCNnews")
+        
+        shishi.set_reference(model="THUCNnews",N_THUCNnews = 2000 )
+        # shishi.set_reference(model="SSBooks")
+        shishi.reset_entropy(text_tags) # 这个也是，理论上只应该第一波开一次
+        shishi.run(text_tags,model="THUCNnews",N_THUCNnews = 2000 )
     elif flag == 1:
         # 那就是直接跑
         # shishi.set_n_config(n_propositions=5,n_concepts=5)
-        # shishi.reset_fact_check(text_tags) # 这个只有第一波开一次，后面续算的时候别开，不然全reset完了。
-        shishi.reset_entropy(text_tags) # 这个也是，理论上只应该第一波开一次
-        shishi.run(text_tags)
+        shishi.reset_fact_check(text_tags) # 这个只有第一波开一次，后面续算的时候别开，不然全reset完了。
+        # shishi.reset_entropy(text_tags) # 这个也是，理论上只应该第一波开一次
+        shishi.run(text_tags,model="SSBooks",N_THUCNnews = 4000 )
     elif flag == 2:
         # 这个是完事了后处理数据分析。
         shishi.run_post(text_tags)
